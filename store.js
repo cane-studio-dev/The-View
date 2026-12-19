@@ -14,6 +14,7 @@ applyTheme(ls.get('tv_theme', matchMedia('(prefers-color-scheme: dark)').matches
 $('#btnTheme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 
 // ---------- تحميل ----------
+$('#menu').innerHTML = '<div class="grid">' + '<div class="skel"></div>'.repeat(4) + '</div>';
 async function load(force) {
   try { pub = await api.getPublic(force); } catch (e) { console.error(e); }
   if (!pub) { $('#menu').innerHTML = '<div class="empty"><h3>المتجر لسه بيتجهّز 🛠</h3><p>صاحب المطعم لازم يدخل لوحة التحكم ويضغط «تحميل المنيو الأساسي».</p></div>'; return; }
@@ -38,8 +39,8 @@ function card(it, c) {
   const tags = (it.soldOut ? '<span class="tag" style="background:#555">نفد</span>' : it.hot ? '<span class="tag">🔥 الأكثر طلباً</span>' : '');
   let act;
   if (multi) act = `<div class="sizes">${ps.map(p => `<button class="sz" data-act="add" data-id="${it.id}" data-size="${esc(p.label)}"><span>${esc(p.label)}</span><b>${num(p.p)} ج</b></button>`).join('')}</div>`;
-  else { const l = inCart[0]; act = l ? `<div class="step"><button data-act="dec" data-key="${esc(l.key)}">−</button><b>${l.qty}</b><button data-act="inc" data-key="${esc(l.key)}">+</button></div>` : `<button class="add" data-act="add" data-id="${it.id}" data-size="">أضف للسلة +</button>`; }
-  return `<article class="card ${it.soldOut ? 'sold' : ''}">${tags}<button class="fav" data-act="fav" data-id="${it.id}">${favs.includes(it.id) ? '❤️' : '🤍'}</button><div class="im">${imgHTML(it, c)}</div>
+  else { const l = inCart[0]; act = l ? `<div class="step"><button data-act="dec" data-key="${esc(l.key)}">−</button><b>${l.qty}</b><button data-act="inc" data-key="${esc(l.key)}">+</button></div>` : `<button class="add" data-act="add" data-id="${it.id}" data-size="">إضافة للسلة +</button>`; }
+  return `<article class="card ${it.soldOut ? 'sold' : ''}" data-id="${it.id}">${tags}<button class="fav" data-act="fav" data-id="${it.id}">${favs.includes(it.id) ? '❤️' : '🤍'}</button><div class="im">${imgHTML(it, c)}</div>
   <div class="bd"><h3>${esc(it.name)}</h3>${it.desc ? `<div class="ds">${esc(it.desc)}</div>` : ''}<div class="pr">${multi ? '' : `<span class="price">${num(ps[0].p)} <small>جنيه</small></span>`}</div>${act}</div></article>`;
 }
 function renderMenu() {
@@ -55,12 +56,28 @@ function renderMenu() {
 $('#q').oninput = e => { q = e.target.value; renderMenu(); };
 $('#chips').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); $$('.chip').forEach(x => x.classList.toggle('on', x === a)); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
+// ---------- تفاصيل الصنف ----------
+function openItem(id) {
+  const it = findItem(id); if (!it) return; const ps = prices(it); let sel = 0, qty = 1;
+  const m = modal('', 'itemModal'); m.classList.add('dt');
+  const draw = () => {
+    m.innerHTML = `<button class="x" data-close>✕</button><h2>${esc(it.name)}</h2><div class="big">${imgHTML(it, it._c)}</div>${it.desc ? `<p style="color:var(--mut);margin:4px 0">${esc(it.desc)}</p>` : ''}
+    ${ps.length > 1 ? `<div class="sizes">${ps.map((p, i) => `<button class="sz ${i === sel ? 'on' : ''}" data-s="${i}">${esc(p.label)}<b>${num(p.p)} ج</b></button>`).join('')}</div>` : ''}
+    <div class="qty"><button data-q="-1">−</button><span>${qty}</span><button data-q="1">+</button></div>
+    <button class="btn block" id="addd" ${it.soldOut ? 'disabled' : ''}>${it.soldOut ? 'نفد' : `إضافة للسلة — ${egp(ps[sel].p * qty)}`}</button>`;
+    $$('[data-s]', m).forEach(b => b.onclick = () => { sel = +b.dataset.s; draw(); }); $$('[data-q]', m).forEach(b => b.onclick = () => { qty = Math.max(1, qty + +b.dataset.q); draw(); });
+    $('#addd').onclick = () => { closeModal('itemModal'); addLine(it.id, ps[sel].label, qty); };
+  }; draw();
+}
+
 // ---------- السلة ----------
 const saveCart = () => { ls.set('tv_cart', cart); renderBar(); };
-function addLine(id, size) {
+let pending = null;
+function addLine(id, size, qty = 1) {
+  if (!user) { pending = { id, size, qty }; toast('سجّل دخول الأول علشان تقدر تطلب', 'err'); return openAuth(); }
   const it = findItem(id); if (!it || it.soldOut) return; const p = prices(it).find(x => x.label === size) || prices(it)[0];
   const key = id + '|' + p.label; const l = cart.find(x => x.key === key);
-  if (l) l.qty++; else cart.push({ key, id, name: it.name, size: p.label, price: p.p, qty: 1 });
+  if (l) l.qty += qty; else cart.push({ key, id, name: it.name, size: p.label, price: p.p, qty });
   saveCart(); renderMenu(); toast('اتضاف للسلة ✓', 'good');
 }
 function chg(key, d) { const l = cart.find(x => x.key === key); if (!l) return; l.qty += d; if (l.qty <= 0) cart = cart.filter(x => x !== l); saveCart(); renderMenu(); if ($('#cartModal')) openCart(); }
@@ -76,6 +93,7 @@ document.addEventListener('click', e => {
   else if (a === 'fav') { const id = b.dataset.id; favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id]; ls.set('tv_favs', favs); renderMenu(); }
   else if (a === 'cart') openCart();
 });
+document.addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (!c || e.target.closest('button')) return; openItem(c.dataset.id); });
 $('#btnCart').onclick = openCart;
 
 function modal(html, id = 'modal', wide = false) {
@@ -111,19 +129,27 @@ async function checkout() {
   const tt = totals(cart, zoneObj(), coupon);
   if (s.minOrder && tt.subtotal < s.minOrder) return toast(`الحد الأدنى للطلب ${egp(s.minOrder)}`, 'err');
   profile = profile || (await api.getProfile()) || {};
+  const ad = profile.addr || {};
   const m = modal(`<h2>بيانات التوصيل</h2><label class="f">الاسم</label><input class="inp" id="n" value="${esc(profile.name || '')}"><label class="f">رقم الموبايل</label><input class="inp" id="p" type="tel" inputmode="tel" value="${esc(profile.phone || '')}" placeholder="01xxxxxxxxx">
-  <label class="f">العنوان بالتفصيل</label><textarea class="inp" id="a" rows="2" placeholder="الشارع، رقم العمارة، علامة مميزة">${esc(profile.address || '')}</textarea>
+  <label class="f">الشارع / المنطقة بالتفصيل *</label><input class="inp" id="a1" value="${esc(ad.street || '')}" placeholder="مثال: شارع الجمهورية - بجوار مسجد الرحمن">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">رقم العمارة / البيت *</label><input class="inp" id="a2" value="${esc(ad.bld || '')}"></div><div><label class="f">الدور / الشقة *</label><input class="inp" id="a3" value="${esc(ad.flat || '')}"></div></div>
+  <label class="f">علامة مميزة قريبة (اختياري)</label><input class="inp" id="a4" value="${esc(ad.mark || '')}" placeholder="مثال: أمام صيدلية الشفاء">
+  <div class="loc"><button class="btn gold sm" id="gps" type="button">📍 شارك موقعي الحالي</button><small id="gpsm">اختياري — بيساعد المندوب يوصلك أسرع</small></div>
   <div class="tot"><div class="g"><span>الإجمالي (${esc(zoneObj().name)})</span><span>${egp(tt.total)}</span></div></div><button class="btn block" id="ok">✓ ابعت الطلب</button>`, 'coModal');
+  let mapLink = ad.mapLink || '';
+  $('#gps').onclick = () => { if (!navigator.geolocation) return toast('الموبايل مش بيدعم تحديد الموقع', 'err'); $('#gpsm').textContent = 'جاري تحديد الموقع…'; navigator.geolocation.getCurrentPosition(p => { mapLink = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; $('#gpsm').textContent = '✓ تم تحديد موقعك'; }, () => { $('#gpsm').textContent = 'مقدرناش نحدد موقعك — كمّل بالعنوان'; }, { enableHighAccuracy: true, timeout: 10000 }); };
   $('#ok').onclick = async () => {
-    const name = $('#n').value.trim(), phone = $('#p').value.trim(), address = $('#a').value.trim();
-    if (!name || !/^\+?\d{9,15}$/.test(phone.replace(/\s/g, '')) || address.length < 5) return toast('كمّل الاسم والموبايل والعنوان', 'err');
+    const name = $('#n').value.trim(), phone = $('#p').value.trim(), addr = { street: $('#a1').value.trim(), bld: $('#a2').value.trim(), flat: $('#a3').value.trim(), mark: $('#a4').value.trim(), mapLink };
+    if (!name || !/^\+?\d{9,15}$/.test(phone.replace(/\s/g, ''))) return toast('اكتب الاسم ورقم موبايل صحيح', 'err');
+    if (addr.street.length < 4 || !addr.bld || !addr.flat) return toast('اكتب العنوان بالتفصيل: الشارع ورقم العمارة والدور', 'err');
+    const address = `${addr.street} — عمارة/بيت ${addr.bld} — دور/شقة ${addr.flat}${addr.mark ? ' — ' + addr.mark : ''}`;
     $('#ok').disabled = true;
     try {
-      profile = { ...profile, name, phone, address, zoneId }; await api.saveProfile({ name, phone, address, zoneId });
-      const z = zoneObj(); const o = { no: orderNo(), name, phone, address, zoneId: z.id, zoneName: z.name,
+      profile = { ...profile, name, phone, address, addr, zoneId }; await api.saveProfile({ name, phone, address, addr, zoneId });
+      const z = zoneObj(); const o = { no: orderNo(), name, phone, address, mapLink, zoneId: z.id, zoneName: z.name,
         items: cart.map(l => ({ id: l.id, name: l.name, size: l.size, price: l.price, qty: l.qty })), subtotal: tt.subtotal, discount: tt.discount, coupon: tt.couponOk ? coupon.code : '', delivery: tt.delivery, total: tt.total, note: ls.get('tv_note', ''), pay: 'cash', courierNote: '' };
       const id = await api.createOrder(o); cart = []; coupon = null; ls.del('tv_note'); saveCart(); renderMenu(); closeModal('coModal'); closeModal('cartModal');
-      ls.set('tv_last', id); watchLast(); openTrack(id); toast('وصلنا طلبك 🎉', 'good');
+      ls.set('tv_last', id); try { Notification.requestPermission?.(); } catch {} watchLast(); openTrack(id); toast('وصلنا طلبك 🎉', 'good');
     } catch (e) { toast(e.message, 'err'); $('#ok').disabled = false; }
   };
 }
@@ -152,9 +178,12 @@ function openTrack(id) {
     $('#cancel')?.addEventListener('click', async () => { if (confirm('تلغي الطلب؟')) { await api.cancelOrder(id); toast('تم الإلغاء'); } });
   });
 }
+let lastSt = {};
+function notify(o) { if (lastSt[o.id] && lastSt[o.id] !== o.status) { const t = `طلبك #${o.no}: ${STATUS[o.status].t}`; toast(STATUS[o.status].i + ' ' + t, 'good'); try { navigator.vibrate?.(200); if (Notification.permission === 'granted') new Notification('ذا فيو', { body: t, icon: 'icon-192.png' }); } catch {} } lastSt[o.id] = o.status; }
 function watchLast() {
   unwatch?.(); const id = ls.get('tv_last'); if (!id || !user) { $('#track').innerHTML = ''; return; }
   unwatch = api.watchOrder(id, o => {
+    if (o) notify(o);
     if (!o || FINAL.includes(o.status)) { $('#track').innerHTML = ''; if (o?.status === 'delivered' && sessionStorage.getItem('tv_done') !== id) { sessionStorage.setItem('tv_done', id); toast('بالهنا والشفا 🎉 تم تسليم طلبك', 'good'); } return; }
     $('#track').innerHTML = `<div class="status" style="background:var(--gold);color:#2b1a00;cursor:pointer" id="trk">${STATUS[o.status].i} طلبك #${esc(o.no)}: ${STATUS[o.status].t} — اضغط للتفاصيل</div>`; $('#trk').onclick = () => openTrack(id);
   });
@@ -174,7 +203,7 @@ function openAuth(thenCheckout) {
       try {
         if (mode === 'up') { const z = $('#zs').value; if (!z) return toast('اختار منطقتك', 'err'); zoneId = z; ls.set('tv_zone', z); await api.signUp($('#em').value, $('#pw').value, z); }
         else await api.signIn($('#em').value, $('#pw').value);
-        closeModal('authModal'); toast('أهلاً بيك 👋', 'good'); if (thenCheckout) setTimeout(openCart, 300);
+        closeModal('authModal'); toast('أهلاً بيك 👋', 'good'); if (pending) { const p = pending; pending = null; setTimeout(() => addLine(p.id, p.size, p.qty), 400); } else if (thenCheckout) setTimeout(openCart, 300);
       } catch (e) { toast(e.message, 'err'); }
     };
   }; draw();
@@ -203,11 +232,7 @@ $('#btnCopy').onclick = async () => { try { await navigator.clipboard.writeText(
 $('#btnShare').onclick = () => navigator.share ? navigator.share({ title: 'ذا فيو', text: 'اطلب من ذا فيو أونلاين 🍔', url: shareURL() }).catch(() => {}) : $('#btnCopy').click();
 let dip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; $('#btnInstall').hidden = false; });
 $('#btnInstall').onclick = async () => { if (dip) { dip.prompt(); dip = null; $('#btnInstall').hidden = true; } };
-(function qr() {
-  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-  s.onload = () => { const r = qrcode(0, 'M'); r.addData(shareURL()); r.make(); $('#qr').innerHTML = r.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $('#qr svg').style.cssText = 'width:120px;height:120px;background:#fff;padding:6px;border-radius:12px'; };
-  s.onerror = () => { $('#qr').remove(); }; document.head.appendChild(s);
-})();
+$('#qr').innerHTML = '<img src="qr.svg" alt="QR" style="width:120px;height:120px;background:#fff;padding:6px;border-radius:12px">';
 
 // ---------- تشغيل ----------
 api.onAuth(async u => { user = u; profile = null; if (u) { profile = await api.getProfile().catch(() => null); if (profile?.zoneId && !zoneId) { zoneId = profile.zoneId; ls.set('tv_zone', zoneId); } } $('#btnUser').textContent = u ? '😊' : '👤'; watchLast(); });

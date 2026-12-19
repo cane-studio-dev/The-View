@@ -70,18 +70,30 @@ export function toast(msg, kind = '') {
   const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; box.appendChild(t);
   setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3000);
 }
-let actx;
-export function beep(times = 3) {
+let actx, master;
+export function unlockAudio() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    for (let i = 0; i < times; i++) {
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = i % 2 ? 880 : 1175; o.connect(g); g.connect(actx.destination);
-      const t0 = actx.currentTime + i * 0.28; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
-      o.start(t0); o.stop(t0 + 0.26);
-    }
+    if (!master) { const c = actx.createDynamicsCompressor(); c.threshold.value = -24; c.ratio.value = 12; master = actx.createGain(); master.gain.value = 1; master.connect(c); c.connect(actx.destination); }
+    actx.resume();
   } catch {}
+  return actx && actx.state === 'running';
 }
+export const audioReady = () => !!actx && actx.state === 'running';
+// جرس عالي: موجتين مربعتين متتاليتين بأعلى مستوى + اهتزاز
+export function bell(rings = 4) {
+  if (!unlockAudio()) return false;
+  const t0 = actx.currentTime + 0.02;
+  for (let i = 0; i < rings * 2; i++) {
+    [1318, 1976].forEach((f, k) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = k ? 'square' : 'sawtooth'; o.frequency.value = i % 2 ? f * 0.75 : f; o.connect(g); g.connect(master);
+      const t = t0 + i * 0.2; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.01); g.gain.setValueAtTime(1, t + 0.14); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19); o.start(t); o.stop(t + 0.2);
+    });
+  }
+  try { navigator.vibrate && navigator.vibrate([300, 120, 300, 120, 500]); } catch {}
+  return true;
+}
+export const beep = bell;
 
 // ===== الفاتورة =====
 export function invoiceHTML(o, store, { thermal = false, kitchen = false } = {}) {
@@ -90,7 +102,7 @@ export function invoiceHTML(o, store, { thermal = false, kitchen = false } = {})
 h1{margin:0;font-size:${thermal ? 20 : 28}px;text-align:center}.sub{text-align:center;color:#555;font-size:${thermal ? 11 : 13}px;margin:2px 0}
 hr{border:0;border-top:1px dashed #000;margin:8px 0}table{width:100%;border-collapse:collapse}th{text-align:right;border-bottom:1px solid #000;padding:4px 0}td{padding:4px 0;vertical-align:top}.c{text-align:center;width:36px}.n{text-align:left;width:70px}
 .tot td{padding:2px 0}.big td{font-size:${thermal ? 15 : 18}px;font-weight:800;border-top:1px solid #000;padding-top:6px}.meta div{margin:2px 0}.note{border:1px dashed #000;padding:6px;margin-top:6px}.ft{text-align:center;font-size:10px;color:#555;margin-top:10px}`;
-  const meta = `<div class="meta"><div><b>رقم الطلب:</b> #${esc(o.no)}</div><div><b>التاريخ:</b> ${fmtDate(o.createdAtMs || o.createdAt)}</div><div><b>العميل:</b> ${esc(o.name || '')} — ${esc(o.phone || '')}</div><div><b>المنطقة:</b> ${esc(o.zoneName || '')}</div><div><b>العنوان:</b> ${esc(o.address || '')}</div><div><b>الدفع:</b> كاش عند الاستلام</div></div>`;
+  const meta = `<div class="meta"><div><b>رقم الطلب:</b> #${esc(o.no)}</div><div><b>التاريخ:</b> ${fmtDate(o.createdAtMs || o.createdAt)}</div><div><b>العميل:</b> ${esc(o.name || '')} — ${esc(o.phone || '')}</div><div><b>المنطقة:</b> ${esc(o.zoneName || '')}</div><div><b>العنوان:</b> ${esc(o.address || '')}</div>${o.mapLink ? `<div><b>الموقع:</b> ${esc(o.mapLink)}</div>` : ''}<div><b>الدفع:</b> كاش عند الاستلام</div></div>`;
   const totalsHTML = kitchen ? '' : `<table class="tot"><tr><td>المجموع</td><td class="n">${num(o.subtotal)}</td></tr>${o.discount ? `<tr><td>خصم ${o.coupon ? '(' + esc(o.coupon) + ')' : ''}</td><td class="n">-${num(o.discount)}</td></tr>` : ''}<tr><td>التوصيل</td><td class="n">${num(o.delivery)}</td></tr><tr class="big"><td>الإجمالي</td><td class="n">${num(o.total)} ج</td></tr></table>`;
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة #${esc(o.no)}</title><style>${css}@page{margin:${thermal ? 0 : '12mm'}}</style><body>
 <h1>${esc(store.name || 'ذا فيو')}</h1><div class="sub">${esc(store.address || '')}</div><div class="sub">${esc(store.phone || '')}</div><hr>${kitchen ? '<h2 style="text-align:center;margin:4px 0">🍳 طلب للمطبخ</h2>' : ''}${meta}<hr>

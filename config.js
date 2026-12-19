@@ -15,7 +15,7 @@ export const CONFIG = {
   // رفع صور الأصناف (مجاني): اعمل حساب Cloudinary وحط الاسم والـ unsigned preset هنا. لو فاضي بيتم ضغط الصورة وحفظها مباشرة.
   cloudinary: { cloudName: '', uploadPreset: '' },
   // رابط المتجر النهائي (للـ QR). لو فاضي بياخد الرابط الحالي.
-  storeUrl: '',
+  storeUrl: 'https://cane-studio-dev.github.io/The-View/',
   // مدة الكاش بالدقايق قبل ما المتجر يقرأ المنيو من جديد (بتوفّر القراءات)
   cacheMinutes: 3,
   credit: { name: 'Marwan Dev', phone: '01221599078' }

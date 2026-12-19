@@ -2,7 +2,7 @@ import { api, DEMO } from './data.js';
 import { CONFIG } from './config.js';
 import { SEED } from './seed.js';
 import { ART } from './art.js';
-import { $, $$, esc, egp, num, ls, uid, STATUS, ACTIVE, FINAL, NEXT, NEXT_LABEL, prices, artFor, toast, beep, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
+import { $, $$, esc, egp, num, ls, uid, STATUS, ACTIVE, FINAL, NEXT, NEXT_LABEL, prices, artFor, toast, bell, unlockAudio, audioReady, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
 
 const app = $('#app'); let user = null, pub = null, settings = { commission: 5, sound: true, autoPrint: false };
 let tab = ls.get('tva_tab', 'orders'), active = [], unwatchA = null, unwatchM = null, msgs = [], beepT = null, saveT = null, known = new Set(), first = true;
@@ -53,13 +53,23 @@ async function seed() { pub = JSON.parse(JSON.stringify(SEED)); await api.savePu
 function touch() { clearTimeout(saveT); saveT = setTimeout(async () => { pub.version = (pub.version || 0) + 1; try { await api.savePublic(pub); toast('تم الحفظ ✓', 'good'); } catch (e) { toast('فشل الحفظ: ' + e.message, 'err'); } }, 700); }
 
 // ===== الطلبات الحية =====
+document.addEventListener('click', () => { unlockAudio(); $('#audioBar')?.remove(); });
+function ring() { if (!settings.sound || !active.some(o => o.status === 'new')) return; if (!bell()) audioBar(); }
+function audioBar() { if ($('#audioBar') || !$('.shell')) return; const d = document.createElement('div'); d.id = 'audioBar'; d.textContent = '🔔 اضغط هنا لتفعيل صوت الجرس (المتصفح بيمنع الصوت لحد أول ضغطة)'; d.onclick = () => { unlockAudio(); bell(2); d.remove(); }; $('.shell').before(d); }
+function alertBar(n) {
+  let b = $('#alertBar');
+  document.body.classList.toggle('al', !!n);
+  if (!n) return b?.remove();
+  if (!b) { b = document.createElement('div'); b.id = 'alertBar'; b.onclick = () => { tab = 'orders'; ls.set('tva_tab', tab); $$('.nav').forEach(x => x.classList.toggle('on', x.dataset.tab === 'orders')); draw(); window.scrollTo(0, 0); }; document.body.appendChild(b); }
+  b.innerHTML = `🔔 ${n} طلب جديد بيستنى — اضغط هنا<small>الجرس هيفضل شغال لحد ما تقبل أو ترفض الطلب</small>`;
+}
 function onActive() {
   const fresh = active.filter(o => o.status === 'new' && !known.has(o.id));
   active.forEach(o => known.add(o.id));
-  if (!first && fresh.length) { toast(`🔔 طلب جديد #${fresh[0].no}`, 'good'); if (settings.sound) beep(); if (settings.autoPrint) fresh.forEach(o => printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true }))); }
-  first = false; clearInterval(beepT);
-  if (settings.sound) beepT = setInterval(() => { if (active.some(o => o.status === 'new')) beep(2); }, 6000);
-  document.title = active.filter(o => o.status === 'new').length ? `(${active.filter(o => o.status === 'new').length}) طلب جديد — ذا فيو` : 'لوحة تحكم ذا فيو';
+  if (fresh.length) { if (!first) toast(`🔔 طلب جديد #${fresh[0].no}`, 'good'); ring(); if (!first && settings.autoPrint) fresh.forEach(o => printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true }))); }
+  first = false; clearInterval(beepT); beepT = setInterval(ring, 2600);
+  const nNew = active.filter(o => o.status === 'new').length;
+  alertBar(nNew); document.title = nNew ? `🔔 (${nNew}) طلب جديد — ذا فيو` : 'لوحة تحكم ذا فيو';
   if ($('#main')) { badges(); if (tab === 'orders') vOrders($('#main')); if (tab === 'home') vHome($('#main')); }
 }
 function priceMismatch(o) {
@@ -70,7 +80,7 @@ function priceMismatch(o) {
 function orderCard(o, hist = false) {
   const st = STATUS[o.status], fin = FINAL.includes(o.status);
   return `<div class="oc ${o.status === 'new' ? 'new' : ''}" data-id="${o.id}"><div class="h"><b>#${esc(o.no)}</b><span class="pill" style="background:${st.c}22;color:${st.c}">${st.i} ${st.t}</span><small style="color:var(--mut)">${ago(o.createdAtMs)}</small></div>
-  <div class="who">👤 ${esc(o.name)} — <a href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a><br>📍 ${esc(o.zoneName)} — ${esc(o.address)}</div>
+  <div class="who">👤 ${esc(o.name)} — <a href="tel:${esc(o.phone)}">📞 ${esc(o.phone)}</a><br>📍 ${esc(o.zoneName)} — ${esc(o.address)}${o.mapLink ? ` <a href="${esc(o.mapLink)}" target="_blank" rel="noopener">🗺 افتح الخريطة</a>` : ''}</div>
   <ul>${o.items.map(i => `<li><span>${esc(i.name)}${i.size ? ` (${esc(i.size)})` : ''} × ${i.qty}</span><b>${num(i.price * i.qty)}</b></li>`).join('')}</ul>
   ${o.note ? `<div class="nt">📝 ملاحظة العميل: ${esc(o.note)}</div>` : ''}${priceMismatch(o) ? '<div class="warn">⚠️ السعر في الطلب مختلف عن المنيو الحالي</div>' : ''}
   <div class="h" style="margin:6px 0"><span>توصيل ${egp(o.delivery)}${o.discount ? ` · خصم ${egp(o.discount)}` : ''}</span><b style="font-size:20px;color:var(--red)">${egp(o.total)}</b></div>
@@ -98,7 +108,7 @@ function vOrders(m) {
     (!active.length ? '<div class="panel" style="text-align:center;padding:40px"><div style="font-size:60px">😴</div><h3>مفيش طلبات دلوقتي</h3><p style="color:var(--mut)">أول ما يوصل طلب هيظهر هنا ويرن جرس.</p></div>' : '') +
     `<div class="cols"><div class="col c1"><h3><span>🆕 جديد</span><span>${c1.length}</span></h3>${c1.map(o => orderCard(o)).join('')}</div><div class="col c2"><h3><span>👨‍🍳 المطبخ</span><span>${c2.length}</span></h3>${c2.map(o => orderCard(o)).join('')}</div><div class="col c3"><h3><span>🛵 في الطريق</span><span>${c3.length}</span></h3>${c3.map(o => orderCard(o)).join('')}</div></div>`;
   bindOrders(m, () => active);
-  $('#snd').onclick = async () => { settings.sound = !settings.sound; await api.saveSettings(settings); onActive(); vOrders(m); };
+  $('#snd').onclick = async () => { settings.sound = !settings.sound; await api.saveSettings(settings); if (settings.sound) bell(2); onActive(); vOrders(m); };
   $('#sw').onclick = () => { pub.store.open = !pub.store.open; touch(); vOrders(m); };
 }
 
@@ -231,8 +241,14 @@ function vPreview(m) {
 }
 function vShare(m) {
   const url = CONFIG.storeUrl || (location.origin + location.pathname.replace(/[^/]*$/, ''));
-  m.innerHTML = bar('مشاركة المتجر') + `<div class="panel" style="text-align:center"><div id="qr" style="width:220px;margin:auto"></div><p dir="ltr"><b>${esc(url)}</b></p><button class="btn gold" id="cp">نسخ الرابط</button> <button class="btn ghost" id="pq">🖨 اطبع الـ QR</button></div>`;
-  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = () => { const r = qrcode(0, 'M'); r.addData(url); r.make(); $('#qr').innerHTML = r.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }; document.head.appendChild(s);
+  m.innerHTML = bar('مشاركة المتجر') + `<div class="panel" style="text-align:center"><div style="width:240px;margin:auto"><img src="qr.svg" alt="QR" style="width:100%;background:#fff;padding:8px;border-radius:14px"></div><p dir="ltr"><b>${esc(url)}</b></p><div class="row" style="justify-content:center"><button class="btn gold" id="cp">نسخ الرابط</button><button class="btn" id="pq">🖨 اطبع بوستر الـ QR (A4)</button></div><p style="color:var(--mut)">علّق البوستر في المطعم: الزبون يصوّر الكود بالموبايل ويفتح المتجر على طول.</p></div>`;
   $('#cp').onclick = () => navigator.clipboard?.writeText(url).then(() => toast('تم النسخ ✓', 'good'));
-  $('#pq').onclick = () => printHTML(`<html dir="rtl"><body style="text-align:center;font-family:Cairo,Arial"><h1>اطلب من ذا فيو أونلاين</h1><div style="width:300px;margin:auto">${$('#qr').innerHTML}</div><p>${esc(url)}</p></body></html>`);
+  $('#pq').onclick = async () => { const svg = await (await fetch('qr.svg')).text(); const s = pub?.store || {}; printHTML(posterHTML(svg, url, s)); };
+}
+function posterHTML(svg, url, s) {
+  return `<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>بوستر QR</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;width:210mm;height:297mm;font-family:Cairo,Tahoma,Arial,sans-serif;background:#5e0c18;color:#fff;text-align:center;position:relative;overflow:hidden}
+.in{position:absolute;inset:10mm;border:3px solid #d9a93a;border-radius:8mm;padding:14mm 10mm;display:flex;flex-direction:column;align-items:center}
+h1{font-size:64pt;margin:0;color:#f0cd7a;line-height:1}h2{font-size:22pt;margin:2mm 0 8mm;letter-spacing:4px;color:#d9a93a}.big{font-size:38pt;font-weight:900;margin:0 0 6mm}
+.qr{background:#fff;border-radius:8mm;padding:8mm;width:120mm;height:120mm}.qr svg{width:100%;height:100%}.sub{font-size:20pt;margin:8mm 0 2mm}.url{font-size:14pt;direction:ltr;color:#f0cd7a}.ft{margin-top:auto;font-size:13pt;opacity:.9}.cr{font-size:9pt;opacity:.6;margin-top:3mm}</style>
+<body><div class="in"><h1>${esc(s.name || 'ذا فيو')}</h1><h2>THE VIEW</h2><div class="big">امسح الكود واطلب أونلاين 📱</div><div class="qr">${svg}</div><div class="sub">كريب • برجر • وجبات • ريزو — توصيل لحد باب البيت</div><div class="url">${esc(url)}</div><div class="ft">📍 ${esc(s.address || '')}<br>📞 ${esc(s.phone || '')}</div><div class="cr">Design &amp; Cashier Systems by Marwan Dev · 01221599078</div></div></body></html>`;
 }
