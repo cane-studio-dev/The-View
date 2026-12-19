@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ذا فيو — اطلب أونلاين</title>
+<meta name="theme-color" content="#d8281d">
+<meta name="description" content="اطلب من مطعم ذا فيو: كريب، برجر، وجبات، ريزو وأكتر — توصيل لحد باب البيت.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="store.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i>👁</i><div><span id="sname">ذا فيو</span><small>THE VIEW</small></div></div>
+  <button class="ib" id="btnTheme" title="الوضع الليلي">🌙</button>
+  <button class="ib" id="btnUser" title="حسابي">👤</button>
+  <button class="ib" id="btnCart" title="السلة">🛒<span class="n" id="cartN" hidden>0</span></button>
+</header>
+<main class="wrap">
+  <div id="status"></div>
+  <div id="track"></div>
+  <div id="ann"></div>
+  <div class="hero" id="hero"></div>
+  <div class="info" id="info"></div>
+  <div class="search"><i>🔍</i><input class="inp" id="q" placeholder="دوّر على صنف… (كريب، برجر، ريزو)" autocomplete="off"></div>
+  <nav class="chips" id="chips"></nav>
+  <div id="menu"></div>
+  <section class="share" id="share">
+    <div id="qr"></div>
+    <div><h3 style="margin:0 0 4px">شارك المتجر مع صحابك 🔥</h3>
+      <p style="margin:0 0 10px;color:var(--mut)">امسح الكود أو ابعت اللينك</p>
+      <button class="btn gold sm" id="btnShare">📤 مشاركة</button> <button class="btn ghost sm" id="btnCopy">نسخ الرابط</button> <button class="btn ghost sm" id="btnInstall" hidden>📲 ثبّت التطبيق</button></div>
+  </section>
+  <div class="info" style="justify-content:center"><button class="btn ghost sm" id="btnSupport">💬 تواصل مع الدعم</button><button class="btn ghost sm" id="btnOrders">📦 طلباتي</button></div>
+</main>
+<footer class="credit" id="credit"></footer>
+<div id="bar"></div>
+<script type="module" src="store.js"></script>
+</body>
+</html>
