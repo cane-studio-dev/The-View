@@ -58,7 +58,7 @@ export const SEED = {
      "id": "i1",
      "name": "بانيه",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 75
@@ -67,7 +67,7 @@ export const SEED = {
      "id": "i2",
      "name": "كريسبي",
      "desc": "",
-     "img": "",
+     "img": "f28.jpg",
      "soldOut": false,
      "hot": false,
      "price": 75
@@ -76,7 +76,7 @@ export const SEED = {
      "id": "i3",
      "name": "شيش",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 75
@@ -85,7 +85,7 @@ export const SEED = {
      "id": "i4",
      "name": "مشوي صدور",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -94,7 +94,7 @@ export const SEED = {
      "id": "i5",
      "name": "فاهيتا",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -103,7 +103,7 @@ export const SEED = {
      "id": "i6",
      "name": "سوبر كرنش",
      "desc": "",
-     "img": "",
+     "img": "f28.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -112,7 +112,7 @@ export const SEED = {
      "id": "i7",
      "name": "كوردن بلو",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -121,7 +121,7 @@ export const SEED = {
      "id": "i8",
      "name": "زنجر",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -130,7 +130,7 @@ export const SEED = {
      "id": "i9",
      "name": "شاورما فراخ",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -139,7 +139,7 @@ export const SEED = {
      "id": "i10",
      "name": "ايطاليانو",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -148,7 +148,7 @@ export const SEED = {
      "id": "i11",
      "name": "تشكن هالبينو",
      "desc": "",
-     "img": "",
+     "img": "f27.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -165,7 +165,7 @@ export const SEED = {
      "id": "i12",
      "name": "بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -183,7 +183,7 @@ export const SEED = {
      "id": "i13",
      "name": "بطاطس شاورما",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -201,7 +201,7 @@ export const SEED = {
      "id": "i14",
      "name": "بطاطس شيش",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -219,7 +219,7 @@ export const SEED = {
      "id": "i15",
      "name": "بطاطس فاهيتا",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -237,7 +237,7 @@ export const SEED = {
      "id": "i16",
      "name": "بطاطس استربس",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -255,7 +255,7 @@ export const SEED = {
      "id": "i17",
      "name": "بطاطس بانيه",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -273,7 +273,7 @@ export const SEED = {
      "id": "i18",
      "name": "بطاطس كبدة",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -291,7 +291,7 @@ export const SEED = {
      "id": "i19",
      "name": "بطاطس زنجر",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -309,7 +309,7 @@ export const SEED = {
      "id": "i20",
      "name": "بطاطس مكس جبن",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -327,7 +327,7 @@ export const SEED = {
      "id": "i21",
      "name": "بطاطس سجق",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -336,7 +336,7 @@ export const SEED = {
      "id": "i22",
      "name": "بطاطس هوت دوج",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -353,7 +353,7 @@ export const SEED = {
      "id": "i23",
      "name": "كفتة",
      "desc": "",
-     "img": "",
+     "img": "f29.jpg",
      "soldOut": false,
      "hot": false,
      "price": 70
@@ -362,7 +362,7 @@ export const SEED = {
      "id": "i24",
      "name": "هوت دوج",
      "desc": "",
-     "img": "",
+     "img": "f30.jpg",
      "soldOut": false,
      "hot": false,
      "price": 65
@@ -371,7 +371,7 @@ export const SEED = {
      "id": "i25",
      "name": "كبدة اسكندراني",
      "desc": "",
-     "img": "",
+     "img": "f31.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -380,7 +380,7 @@ export const SEED = {
      "id": "i26",
      "name": "سجق",
      "desc": "",
-     "img": "",
+     "img": "f30.jpg",
      "soldOut": false,
      "hot": false,
      "price": 55
@@ -389,7 +389,7 @@ export const SEED = {
      "id": "i27",
      "name": "شاورما لحم",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -441,7 +441,7 @@ export const SEED = {
      "id": "i31",
      "name": "جراند تشكن",
      "desc": "",
-     "img": "",
+     "img": "f37.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -450,7 +450,7 @@ export const SEED = {
      "id": "i32",
      "name": "تشكن ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f39.jpg",
      "soldOut": false,
      "hot": true,
      "price": 120
@@ -459,7 +459,7 @@ export const SEED = {
      "id": "i33",
      "name": "سندوتش ماجنم",
      "desc": "",
-     "img": "",
+     "img": "f38.jpg",
      "soldOut": false,
      "hot": false,
      "price": 130
@@ -468,7 +468,7 @@ export const SEED = {
      "id": "i34",
      "name": "توستر",
      "desc": "",
-     "img": "",
+     "img": "f38.jpg",
      "soldOut": false,
      "hot": false,
      "price": 120
@@ -485,7 +485,7 @@ export const SEED = {
      "id": "i35",
      "name": "بولونيز",
      "desc": "",
-     "img": "",
+     "img": "f20.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -494,7 +494,7 @@ export const SEED = {
      "id": "i36",
      "name": "نجرسكو",
      "desc": "",
-     "img": "",
+     "img": "f21.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -503,7 +503,7 @@ export const SEED = {
      "id": "i37",
      "name": "مكس تشكن",
      "desc": "",
-     "img": "",
+     "img": "f22.jpg",
      "soldOut": false,
      "hot": false,
      "price": 95
@@ -512,7 +512,7 @@ export const SEED = {
      "id": "i38",
      "name": "الفريدو",
      "desc": "",
-     "img": "",
+     "img": "f23.jpg",
      "soldOut": false,
      "hot": false,
      "price": 95
@@ -521,7 +521,7 @@ export const SEED = {
      "id": "i39",
      "name": "كرانشي",
      "desc": "",
-     "img": "",
+     "img": "f22.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -530,7 +530,7 @@ export const SEED = {
      "id": "i40",
      "name": "مكرونة صوص أبيض سادة",
      "desc": "",
-     "img": "",
+     "img": "f20.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -539,7 +539,7 @@ export const SEED = {
      "id": "i41",
      "name": "مكرونة صوص أحمر سادة",
      "desc": "",
-     "img": "",
+     "img": "f20.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -556,7 +556,7 @@ export const SEED = {
      "id": "i42",
      "name": "بانية",
      "desc": "",
-     "img": "",
+     "img": "f10.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -565,7 +565,7 @@ export const SEED = {
      "id": "i43",
      "name": "كرسبي",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -574,7 +574,7 @@ export const SEED = {
      "id": "i44",
      "name": "شيش طاووق",
      "desc": "",
-     "img": "",
+     "img": "f12.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -583,7 +583,7 @@ export const SEED = {
      "id": "i45",
      "name": "شاورما فراخ",
      "desc": "",
-     "img": "",
+     "img": "f13.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -592,7 +592,7 @@ export const SEED = {
      "id": "i46",
      "name": "شوي صدور",
      "desc": "",
-     "img": "",
+     "img": "f13.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -601,7 +601,7 @@ export const SEED = {
      "id": "i47",
      "name": "فاهيتا فراخ",
      "desc": "",
-     "img": "",
+     "img": "f12.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -610,7 +610,7 @@ export const SEED = {
      "id": "i48",
      "name": "زنجر",
      "desc": "",
-     "img": "",
+     "img": "f14.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -619,7 +619,7 @@ export const SEED = {
      "id": "i49",
      "name": "سوبر كرانشي",
      "desc": "",
-     "img": "",
+     "img": "f14.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -628,7 +628,7 @@ export const SEED = {
      "id": "i50",
      "name": "كوردن بلو",
      "desc": "",
-     "img": "",
+     "img": "f15.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -637,7 +637,7 @@ export const SEED = {
      "id": "i51",
      "name": "ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 120
@@ -646,7 +646,7 @@ export const SEED = {
      "id": "i52",
      "name": "ميكس تشيكن",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 110
@@ -655,7 +655,7 @@ export const SEED = {
      "id": "i53",
      "name": "تشكن تكساس",
      "desc": "",
-     "img": "",
+     "img": "f14.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -664,7 +664,7 @@ export const SEED = {
      "id": "i54",
      "name": "ايطاليانو",
      "desc": "",
-     "img": "",
+     "img": "f10.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -673,7 +673,7 @@ export const SEED = {
      "id": "i55",
      "name": "تشكن استربس",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -690,7 +690,7 @@ export const SEED = {
      "id": "i56",
      "name": "كريب سجق",
      "desc": "",
-     "img": "",
+     "img": "f16.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -699,7 +699,7 @@ export const SEED = {
      "id": "i57",
      "name": "كريب هوت دوج",
      "desc": "",
-     "img": "",
+     "img": "f17.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -708,7 +708,7 @@ export const SEED = {
      "id": "i58",
      "name": "كريب شاورما لحم",
      "desc": "",
-     "img": "",
+     "img": "f18.jpg",
      "soldOut": false,
      "hot": false,
      "price": 85
@@ -717,7 +717,7 @@ export const SEED = {
      "id": "i59",
      "name": "كريب فاهيتا لحم",
      "desc": "",
-     "img": "",
+     "img": "f18.jpg",
      "soldOut": false,
      "hot": false,
      "price": 85
@@ -726,7 +726,7 @@ export const SEED = {
      "id": "i60",
      "name": "كريب مشكل لحوم",
      "desc": "",
-     "img": "",
+     "img": "f18.jpg",
      "soldOut": false,
      "hot": false,
      "price": 90
@@ -735,7 +735,7 @@ export const SEED = {
      "id": "i61",
      "name": "كريب كفتة",
      "desc": "",
-     "img": "",
+     "img": "f16.jpg",
      "soldOut": false,
      "hot": false,
      "price": 85
@@ -744,7 +744,7 @@ export const SEED = {
      "id": "i62",
      "name": "إضافة جبنة",
      "desc": "",
-     "img": "",
+     "img": "f19.jpg",
      "soldOut": false,
      "hot": false,
      "price": 10
@@ -761,7 +761,7 @@ export const SEED = {
      "id": "i63",
      "name": "مشكل جبن",
      "desc": "",
-     "img": "",
+     "img": "f19.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -770,7 +770,7 @@ export const SEED = {
      "id": "i64",
      "name": "كريب بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f19.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -779,7 +779,7 @@ export const SEED = {
      "id": "i65",
      "name": "مشكل جبن بالبطاطس",
      "desc": "",
-     "img": "",
+     "img": "f19.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -796,7 +796,7 @@ export const SEED = {
      "id": "i66",
      "name": "برجر كلاسيك",
      "desc": "",
-     "img": "",
+     "img": "f32.jpg",
      "soldOut": false,
      "hot": false,
      "price": 70
@@ -805,7 +805,7 @@ export const SEED = {
      "id": "i67",
      "name": "برجر جبنة",
      "desc": "",
-     "img": "",
+     "img": "f33.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -814,7 +814,7 @@ export const SEED = {
      "id": "i68",
      "name": "برجر بيج تيستي",
      "desc": "",
-     "img": "",
+     "img": "f34.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -823,7 +823,7 @@ export const SEED = {
      "id": "i69",
      "name": "برجر مشروم",
      "desc": "",
-     "img": "",
+     "img": "f35.jpg",
      "soldOut": false,
      "hot": false,
      "price": 70
@@ -832,7 +832,7 @@ export const SEED = {
      "id": "i70",
      "name": "برجر ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f36.jpg",
      "soldOut": false,
      "hot": true,
      "price": 85
@@ -841,7 +841,7 @@ export const SEED = {
      "id": "i71",
      "name": "برجر باربكيو",
      "desc": "",
-     "img": "",
+     "img": "f34.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -850,7 +850,7 @@ export const SEED = {
      "id": "i72",
      "name": "برجر دبل",
      "desc": "",
-     "img": "",
+     "img": "f34.jpg",
      "soldOut": false,
      "hot": false,
      "price": 110
@@ -859,7 +859,7 @@ export const SEED = {
      "id": "i73",
      "name": "قنبلة برجر",
      "desc": "",
-     "img": "",
+     "img": "f36.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -876,7 +876,7 @@ export const SEED = {
      "id": "i74",
      "name": "كريب نوتيلا",
      "desc": "",
-     "img": "",
+     "img": "f43.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -885,7 +885,7 @@ export const SEED = {
      "id": "i75",
      "name": "كريب نوتيلا موز",
      "desc": "",
-     "img": "",
+     "img": "f43.jpg",
      "soldOut": false,
      "hot": false,
      "price": 55
@@ -894,7 +894,7 @@ export const SEED = {
      "id": "i76",
      "name": "كريب ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f43.jpg",
      "soldOut": false,
      "hot": true,
      "price": 60
@@ -903,7 +903,7 @@ export const SEED = {
      "id": "i77",
      "name": "وافل نوتيلا",
      "desc": "",
-     "img": "",
+     "img": "f44.jpg",
      "soldOut": false,
      "hot": false,
      "price": 70
@@ -912,7 +912,7 @@ export const SEED = {
      "id": "i78",
      "name": "وافل نوتيلا فواكه",
      "desc": "",
-     "img": "",
+     "img": "f44.jpg",
      "soldOut": false,
      "hot": false,
      "price": 80
@@ -921,7 +921,7 @@ export const SEED = {
      "id": "i79",
      "name": "وافل ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f44.jpg",
      "soldOut": false,
      "hot": true,
      "price": 90
@@ -930,7 +930,7 @@ export const SEED = {
      "id": "i80",
      "name": "ساندوتش حلاوة",
      "desc": "",
-     "img": "",
+     "img": "f43.jpg",
      "soldOut": false,
      "hot": false,
      "price": 20
@@ -947,7 +947,7 @@ export const SEED = {
      "id": "i81",
      "name": "ريزو فاهيتا",
      "desc": "",
-     "img": "",
+     "img": "f00.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -965,7 +965,7 @@ export const SEED = {
      "id": "i82",
      "name": "ريزو كرانشي",
      "desc": "",
-     "img": "",
+     "img": "f01.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -983,7 +983,7 @@ export const SEED = {
      "id": "i83",
      "name": "ريزو كبدة",
      "desc": "",
-     "img": "",
+     "img": "f00.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1001,7 +1001,7 @@ export const SEED = {
      "id": "i84",
      "name": "ريزو شاورما فراخ",
      "desc": "",
-     "img": "",
+     "img": "f02.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1019,7 +1019,7 @@ export const SEED = {
      "id": "i85",
      "name": "ريزو بانية",
      "desc": "",
-     "img": "",
+     "img": "f03.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1037,7 +1037,7 @@ export const SEED = {
      "id": "i86",
      "name": "ريزو شيش",
      "desc": "",
-     "img": "",
+     "img": "f00.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1055,7 +1055,7 @@ export const SEED = {
      "id": "i87",
      "name": "ريزو مكس فراخ",
      "desc": "",
-     "img": "",
+     "img": "f01.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1073,7 +1073,7 @@ export const SEED = {
      "id": "i88",
      "name": "ريزو ذا فيو",
      "desc": "",
-     "img": "",
+     "img": "f01.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1091,7 +1091,7 @@ export const SEED = {
      "id": "i89",
      "name": "ريزو استريبس",
      "desc": "",
-     "img": "",
+     "img": "f03.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1109,7 +1109,7 @@ export const SEED = {
      "id": "i90",
      "name": "ريزو سادة",
      "desc": "",
-     "img": "",
+     "img": "f04.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1135,7 +1135,7 @@ export const SEED = {
      "id": "i91",
      "name": "وجبة التوفير",
      "desc": "12 قطعة + بطاطس + خبز + كول سلو",
-     "img": "",
+     "img": "f06.jpg",
      "soldOut": false,
      "hot": true,
      "price": 500
@@ -1144,7 +1144,7 @@ export const SEED = {
      "id": "i92",
      "name": "وجبة العيلة",
      "desc": "15 قطعة + كول سلو + خبز + بطاطس",
-     "img": "",
+     "img": "f07.jpg",
      "soldOut": false,
      "hot": true,
      "price": 600
@@ -1153,7 +1153,7 @@ export const SEED = {
      "id": "i93",
      "name": "وجبة الصحاب",
      "desc": "9 قطع + بطاطس + كول سلو + خبز",
-     "img": "",
+     "img": "f05.jpg",
      "soldOut": false,
      "hot": false,
      "price": 420
@@ -1162,7 +1162,7 @@ export const SEED = {
      "id": "i94",
      "name": "وجبة الأكيل",
      "desc": "قطعتين استربس + قطعتين بروست",
-     "img": "",
+     "img": "f05.jpg",
      "soldOut": false,
      "hot": false,
      "price": 160
@@ -1171,7 +1171,7 @@ export const SEED = {
      "id": "i95",
      "name": "قطعة بروست",
      "desc": "",
-     "img": "",
+     "img": "f06.jpg",
      "soldOut": false,
      "hot": false,
      "price": 45
@@ -1188,7 +1188,7 @@ export const SEED = {
      "id": "i96",
      "name": "سناك بوكس",
      "desc": "2 قطعة + بطاطس + خبز + صوص",
-     "img": "",
+     "img": "f08.jpg",
      "soldOut": false,
      "hot": false,
      "price": 100
@@ -1197,7 +1197,7 @@ export const SEED = {
      "id": "i97",
      "name": "ديز بوكس",
      "desc": "3 قطع + بطاطس + خبز + كول سلو",
-     "img": "",
+     "img": "f08.jpg",
      "soldOut": false,
      "hot": false,
      "price": 135
@@ -1206,7 +1206,7 @@ export const SEED = {
      "id": "i98",
      "name": "مكس بوكس",
      "desc": "3 قطع + 4 استربس + بطاطس + 2 خبز + كول سلو + كانز",
-     "img": "",
+     "img": "f09.jpg",
      "soldOut": false,
      "hot": false,
      "price": 250
@@ -1223,7 +1223,7 @@ export const SEED = {
      "id": "i99",
      "name": "كول سلو",
      "desc": "",
-     "img": "",
+     "img": "f42.jpg",
      "soldOut": false,
      "hot": false,
      "price": 25
@@ -1232,7 +1232,7 @@ export const SEED = {
      "id": "i100",
      "name": "بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f40.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1250,7 +1250,7 @@ export const SEED = {
      "id": "i101",
      "name": "بطاطس بالسيدر",
      "desc": "",
-     "img": "",
+     "img": "f40.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1268,7 +1268,7 @@ export const SEED = {
      "id": "i102",
      "name": "بطاطس موتزاريلا",
      "desc": "",
-     "img": "",
+     "img": "f41.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1286,7 +1286,7 @@ export const SEED = {
      "id": "i103",
      "name": "بطاطس فريسكس",
      "desc": "",
-     "img": "",
+     "img": "f40.jpg",
      "soldOut": false,
      "hot": false,
      "prices": [
@@ -1331,7 +1331,7 @@ export const SEED = {
      "id": "i107",
      "name": "كانز",
      "desc": "",
-     "img": "",
+     "img": "f45.jpg",
      "soldOut": false,
      "hot": false,
      "price": 20
@@ -1340,7 +1340,7 @@ export const SEED = {
      "id": "i108",
      "name": "لتر بيبسي",
      "desc": "",
-     "img": "",
+     "img": "f45.jpg",
      "soldOut": false,
      "hot": false,
      "price": 35
@@ -1393,7 +1393,7 @@ export const SEED = {
      "id": "i113",
      "name": "ليمون نعناع",
      "desc": "ساخن",
-     "img": "",
+     "img": "f47.jpg",
      "soldOut": false,
      "hot": false,
      "price": 30
@@ -1429,7 +1429,7 @@ export const SEED = {
      "id": "i117",
      "name": "آيس كوفي",
      "desc": "بارد",
-     "img": "",
+     "img": "f47.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1438,7 +1438,7 @@ export const SEED = {
      "id": "i118",
      "name": "ميلك شيك أوريو",
      "desc": "بارد",
-     "img": "",
+     "img": "f46.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1464,7 +1464,7 @@ export const SEED = {
      "id": "i120",
      "name": "بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "price": 25
@@ -1473,7 +1473,7 @@ export const SEED = {
      "id": "i121",
      "name": "مكس جبن",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "price": 35
@@ -1482,7 +1482,7 @@ export const SEED = {
      "id": "i122",
      "name": "بطاطس بانيه",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -1491,7 +1491,7 @@ export const SEED = {
      "id": "i123",
      "name": "بطاطس كبدة",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -1500,7 +1500,7 @@ export const SEED = {
      "id": "i124",
      "name": "بطاطس شاورما",
      "desc": "",
-     "img": "",
+     "img": "f24.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1509,7 +1509,7 @@ export const SEED = {
      "id": "i125",
      "name": "بطاطس شيش",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1518,7 +1518,7 @@ export const SEED = {
      "id": "i126",
      "name": "بطاطس فاهيتا",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1527,7 +1527,7 @@ export const SEED = {
      "id": "i127",
      "name": "بطاطس استربس",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1536,7 +1536,7 @@ export const SEED = {
      "id": "i128",
      "name": "بطاطس زنجر",
      "desc": "",
-     "img": "",
+     "img": "f25.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1545,7 +1545,7 @@ export const SEED = {
      "id": "i129",
      "name": "بطاطس سجق",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -1554,7 +1554,7 @@ export const SEED = {
      "id": "i130",
      "name": "بطاطس هوت دوج",
      "desc": "",
-     "img": "",
+     "img": "f26.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -1571,7 +1571,7 @@ export const SEED = {
      "id": "i131",
      "name": "كفتة + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f29.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1580,7 +1580,7 @@ export const SEED = {
      "id": "i132",
      "name": "سجق + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f29.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1589,7 +1589,7 @@ export const SEED = {
      "id": "i133",
      "name": "كبدة + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f31.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1598,7 +1598,7 @@ export const SEED = {
      "id": "i134",
      "name": "برجر + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f32.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1607,7 +1607,7 @@ export const SEED = {
      "id": "i135",
      "name": "مكس جبن",
      "desc": "",
-     "img": "",
+     "img": "f33.jpg",
      "soldOut": false,
      "hot": false,
      "price": 40
@@ -1616,7 +1616,7 @@ export const SEED = {
      "id": "i136",
      "name": "مكس جبن + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f33.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1633,7 +1633,7 @@ export const SEED = {
      "id": "i137",
      "name": "كريب بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f19.jpg",
      "soldOut": false,
      "hot": false,
      "price": 35
@@ -1642,7 +1642,7 @@ export const SEED = {
      "id": "i138",
      "name": "كريب بانيه + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f10.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1651,7 +1651,7 @@ export const SEED = {
      "id": "i139",
      "name": "كريب استربس + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 60
@@ -1660,7 +1660,7 @@ export const SEED = {
      "id": "i140",
      "name": "شيش / شاورما / فاهيتا + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f12.jpg",
      "soldOut": false,
      "hot": false,
      "price": 60
@@ -1669,7 +1669,7 @@ export const SEED = {
      "id": "i141",
      "name": "مكس فراخ + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f11.jpg",
      "soldOut": false,
      "hot": false,
      "price": 70
@@ -1678,7 +1678,7 @@ export const SEED = {
      "id": "i142",
      "name": "كفتة + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f16.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50
@@ -1687,7 +1687,7 @@ export const SEED = {
      "id": "i143",
      "name": "سجق + بطاطس",
      "desc": "",
-     "img": "",
+     "img": "f16.jpg",
      "soldOut": false,
      "hot": false,
      "price": 50

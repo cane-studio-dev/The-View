@@ -153,7 +153,7 @@ const IC_AR = { burger: 'برجر', drumstick: 'فراخ', fries: 'بطاطس', 
 let openCat = ls.get('tva_cat', null);
 function vMenu(m) {
   const c = pub.categories;
-  m.innerHTML = bar('المنيو والأسعار', openSwitch() + '<button class="btn" id="addc">+ قسم جديد</button>') + '<div class="hint">اللي تغيّره بيتحفظ لوحده ويظهر للزبائن خلال دقايق. اضغط على الصورة علشان ترفع صورة حقيقية للصنف.</div>' +
+  m.innerHTML = bar('المنيو والأسعار', openSwitch() + '<button class="btn" id="addc">+ قسم جديد</button>') + '<div class="hint">اللي تغيّره بيتحفظ لوحده ويظهر للزبائن خلال دقايق. اضغط على الصورة علشان ترفع صورة من الموبايل، أو 📸 علشان تصوّر الصنف بالكاميرا، أو 🔗 علشان تلصق رابط صورة.</div>' +
     c.map((cat, ci) => `<div class="cat" data-ci="${ci}"><div class="hd"><button class="btn ghost sm" data-a="tog">${openCat === cat.id ? '▾' : '◂'}</button><input class="inp" data-f="cname" value="${esc(cat.name)}"><select class="inp" data-f="cicon" style="max-width:130px">${ICONS.map(i => `<option value="${i}" ${i === cat.icon ? 'selected' : ''}>${IC_AR[i] || i}</option>`).join('')}</select><span class="pill">${cat.items.length} صنف</span><button class="btn ghost sm" data-a="cup">▲</button><button class="btn ghost sm" data-a="cdn">▼</button><button class="btn ghost sm" data-a="cdel" style="color:var(--red)">حذف</button></div>
     ${openCat === cat.id ? cat.items.map((it, ii) => itemRow(it, cat, ci, ii)).join('') + `<div style="padding:12px"><button class="btn gold sm" data-a="addi">+ صنف جديد</button></div>` : ''}</div>`).join('') + `<button class="btn ghost" id="rs" style="margin-top:10px">↺ إعادة المنيو الأساسي (بيمسح تعديلاتك)</button>`;
   $('#addc').onclick = () => { pub.categories.unshift({ id: uid('c'), name: 'قسم جديد', icon: 'box', student: false, items: [] }); openCat = pub.categories[0].id; touch(); vMenu(m); };
@@ -171,6 +171,7 @@ function vMenu(m) {
     else if (a === 'sizes') { const it = cat.items[ii]; if (it.prices) { it.price = it.prices[0].p; delete it.prices; } else { it.prices = [{ label: 'كبير', p: it.price || 0 }, { label: 'وسط', p: it.price || 0 }]; delete it.price; } touch(); }
     else if (a === 'psadd') { cat.items[ii].prices.push({ label: 'حجم', p: 0 }); touch(); } else if (a === 'psdel') { const it = cat.items[ii]; if (it.prices.length > 2) it.prices.splice(+b.dataset.p, 1); else toast('لازم حجمين على الأقل، أو اضغط "سعر واحد"'); touch(); }
     else if (a === 'img') { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { if (!f.files[0]) return; toast('جاري رفع الصورة…'); try { cat.items[ii].img = await api.uploadImage(f.files[0]); touch(); vMenu(m); } catch (x) { toast(x.message, 'err'); } }; f.click(); return; }
+    else if (a === 'cam') { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.onchange = async () => { if (!f.files[0]) return; toast('جاري رفع الصورة…'); try { cat.items[ii].img = await api.uploadImage(f.files[0]); touch(); vMenu(m); } catch (x) { toast(x.message, 'err'); } }; f.click(); return; }
     else if (a === 'imgurl') { const u = prompt('الصق رابط الصورة (أو سيبه فاضي علشان ترجع للرسمة الافتراضية)', cat.items[ii].img || ''); if (u === null) return; cat.items[ii].img = u.trim(); touch(); }
     else return; vMenu(m);
   };
@@ -185,7 +186,7 @@ function itemRow(it, cat, ci, ii) {
   return `<div class="it" data-ii="${ii}"><div class="th" data-a="img" title="رفع صورة">${it.img ? `<img src="${esc(it.img)}">` : `<div class="art">${artFor(cat.icon)}</div>`}</div>
   <div><input class="inp" data-f="name" value="${esc(it.name)}"><input class="inp" data-f="desc" placeholder="وصف قصير (اختياري)" value="${esc(it.desc || '')}" style="margin-top:6px;font-size:13px"></div>
   <div class="pr2">${it.prices ? it.prices.map((p, pi) => `<input class="inp lab" data-f="pl" data-p="${pi}" value="${esc(p.label)}"><input class="inp" type="number" inputmode="numeric" data-f="pp" data-p="${pi}" value="${p.p}"><button class="btn ghost sm" data-a="psdel" data-p="${pi}">✕</button>`).join('') + '<button class="btn ghost sm" data-a="psadd">+حجم</button>' : `<input class="inp" type="number" inputmode="numeric" data-f="price" value="${it.price ?? 0}"> <small>جنيه</small>`}<button class="btn ghost sm" data-a="sizes">${it.prices ? 'سعر واحد' : 'أحجام'}</button></div>
-  <div class="tg"><button class="${it.soldOut ? 'on bad' : ''}" data-a="sold">${it.soldOut ? 'نفد ✖' : 'متاح ✓'}</button><button class="${it.hot ? 'on' : ''}" data-a="hot">🔥</button><button data-a="imgurl">🔗</button><button data-a="iup">▲</button><button data-a="idn">▼</button><button data-a="idel" style="color:var(--red)">🗑</button></div></div>`;
+  <div class="tg"><button class="${it.soldOut ? 'on bad' : ''}" data-a="sold">${it.soldOut ? 'نفد ✖' : 'متاح ✓'}</button><button class="${it.hot ? 'on' : ''}" data-a="hot">🔥</button><button data-a="cam" title="تصوير بالكاميرا">📸</button><button data-a="imgurl" title="لصق رابط صورة">🔗</button><button data-a="iup">▲</button><button data-a="idn">▼</button><button data-a="idel" style="color:var(--red)">🗑</button></div></div>`;
 }
 
 // ===== المناطق =====
