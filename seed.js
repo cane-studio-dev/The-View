@@ -1165,7 +1165,7 @@ export const SEED = {
      "img": "",
      "soldOut": false,
      "hot": false,
-     "price": 120
+     "price": 160
     },
     {
      "id": "i95",
