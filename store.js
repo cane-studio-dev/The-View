@@ -18,7 +18,8 @@ $('#menu').innerHTML = '<div class="grid">' + '<div class="skel"></div>'.repeat(
 async function load(force) {
   try { pub = await api.getPublic(force); } catch (e) { console.error(e); }
   if (!pub) { $('#menu').innerHTML = '<div class="empty"><h3>المتجر لسه بيتجهّز 🛠</h3><p>صاحب المطعم لازم يدخل لوحة التحكم ويضغط «تحميل المنيو الأساسي».</p></div>'; return; }
-  cats = pub.categories || []; zones(); render();
+  cats = (pub.categories || []).map(c => ({ ...c, items: c.items || [] })); zones();
+  try { render(); } catch (e) { console.error(e); $('#menu').innerHTML = '<div class="empty"><h3>حصل خطأ في عرض المنيو</h3><p dir="ltr" style="font-size:12px">' + esc(String(e && e.message || e)) + '</p></div>'; }
 }
 const zones = () => (pub?.zones || []).filter(z => z.active !== false);
 const zoneObj = () => zones().find(z => z.id === zoneId) || null;
@@ -33,7 +34,8 @@ function render() {
   $('#info').innerHTML = `<span>📍 ${esc(s.address || '')}</span>${s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : ''}${s.whatsapp ? `<a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">💬 واتساب</a>` : ''}`;
   renderMenu(); renderBar();
 }
-function card(it, c) {
+function card(it, c) { try { return card0(it, c); } catch (e) { console.error('card', it && it.id, e); return ''; } }
+function card0(it, c) {
   const ps = prices(it), multi = ps.length > 1, inCart = cart.filter(l => l.id === it.id);
   const tags = (it.soldOut ? '<span class="tag" style="background:#555">نفد</span>' : it.hot ? '<span class="tag">🔥 الأكثر طلباً</span>' : '');
   let act;
