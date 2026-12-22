@@ -1,7 +1,7 @@
 import { SEED } from './seed.js';
 let api, DEMO;
 import { CONFIG } from './config.js';
-import { $, $$, esc, egp, num, ls, uid, STATUS, FLOW, ACTIVE, FINAL, prices, minPrice, imgHTML, artFor, totals, couponCheck, orderNo, toast, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
+import { invoiceImage, $, $$, esc, egp, num, ls, uid, STATUS, FLOW, ACTIVE, FINAL, prices, minPrice, imgHTML, artFor, totals, couponCheck, orderNo, toast, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
 
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 if (PREVIEW) document.body.classList.add('pv');
@@ -10,10 +10,29 @@ let goNow = false, signupData = null, cart = ls.get('tv_cart', []), favs = ls.ge
 let unwatch = null, lastOrder = null;
 
 // ---------- الثيم ----------
-const applyTheme = t => { document.documentElement.dataset.theme = t; $('#btnTheme').textContent = t === 'dark' ? '☀️' : '🌙'; ls.set('tv_theme', t); };
+const THEMES = [['light', 'كلاسيك', '#8c1425', '#d9a93a'], ['dark', 'ليلي', '#1f1b1a', '#f0cd7a'], ['royal', 'أخضر ملكي', '#0f5132', '#e0b84a'], ['navy', 'أزرق عميق', '#14305c', '#e8c26a'], ['noir', 'أسود ودهبي', '#161616', '#e6b800'], ['sunset', 'برتقالي دافي', '#c2410c', '#fbbf24']];
+const applyTheme = (t, save) => { if (!THEMES.some(x => x[0] === t)) t = 'light'; document.documentElement.dataset.theme = t; $('#btnTheme').textContent = '🎨'; if (save) ls.set('tv_theme', t); };
 applyTheme(ls.get('tv_theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-$('#btnTheme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-
+let snd = ls.get('tv_snd', true);
+$('#btnTheme').onclick = () => {
+  const cur = document.documentElement.dataset.theme;
+  const m = modal(`<h2>🎨 مظهر المتجر</h2><p style="color:var(--mut);margin:0 0 10px">اختار الألوان اللي تعجبك</p><div class="thg">${THEMES.map(([k, n, a, b]) => `<button data-th="${k}" class="${k === cur ? 'on' : ''}"><span style="background:linear-gradient(135deg,${a} 55%,${b} 55%)"></span>${n}</button>`).join('')}</div>
+  <button class="btn ghost block" id="sndb" style="margin-top:12px">${snd ? '🔊 صوت الإضافة: شغال' : '🔇 صوت الإضافة: مقفول'}</button>`, 'thModal');
+  $$('[data-th]', m).forEach(b => b.onclick = () => { applyTheme(b.dataset.th, true); $$('[data-th]', m).forEach(x => x.classList.toggle('on', x === b)); });
+  $('#sndb').onclick = e => { snd = !snd; ls.set('tv_snd', snd); e.target.textContent = snd ? '🔊 صوت الإضافة: شغال' : '🔇 صوت الإضافة: مقفول'; if (snd) blip(); };
+};
+// هيدر بيصغر + صوت/اهتزاز + طيران للسلة
+addEventListener('scroll', () => document.querySelector('.top').classList.toggle('sm', scrollY > 50), { passive: true });
+let ac; function blip() { if (!snd) return; try { navigator.vibrate?.(18); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(990, t + .09); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); } catch {} }
+let tapEl = null; document.addEventListener('pointerdown', e => { tapEl = e.target.closest('[data-act=add],#add,#now'); }, true);
+function fly() {
+  const from = tapEl; tapEl = null; const to = document.querySelector('#nav [data-nav=cart] i') || $('#btnCart'); if (!from || !to || !from.getBoundingClientRect) return;
+  const host = from.closest('.card') || from.closest('.modal') || document.body, img = host.querySelector('img'), a = (img || from).getBoundingClientRect(), b = to.getBoundingClientRect();
+  const d = document.createElement(img ? 'img' : 'div'); if (img) d.src = img.currentSrc || img.src; else d.textContent = '🍔';
+  d.style.cssText = `position:fixed;z-index:200;left:${a.left + a.width / 2 - 36}px;top:${a.top + a.height / 2 - 36}px;width:72px;height:72px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #d6a83c;box-shadow:0 8px 24px #0006;pointer-events:none;font-size:40px;text-align:center;line-height:66px`; document.body.appendChild(d);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 70}px) scale(.8)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.15)`, opacity: .4 }], { duration: 650, easing: 'cubic-bezier(.5,0,.7,.4)' }).onfinish = () => { d.remove(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+}
 // ---------- تحميل ----------
 $('#menu').innerHTML = '<div class="grid">' + '<div class="skel"></div>'.repeat(4) + '</div>';
 async function load(force) {
@@ -28,7 +47,7 @@ const allItems = () => cats.flatMap(c => c.items.map(i => ({ ...i, _c: c })));
 const findItem = id => allItems().find(i => i.id === id);
 
 function render() {
-  const s = pub.store || {}; $('#sname').textContent = s.name || 'ذا فيو'; document.title = `${s.name || 'ذا فيو'} — اطلب أونلاين`;
+  const s = pub.store || {}; if (!ls.get('tv_theme') && s.theme) applyTheme(s.theme); $('#sname').textContent = s.name || 'ذا فيو'; document.title = `${s.name || 'ذا فيو'} — اطلب أونلاين`;
   $('#status').innerHTML = s.open ? `<div class="status open">🟢 مفتوح دلوقتي — التوصيل خلال ${esc(s.eta || '45')} دقيقة تقريباً</div>` : `<div class="status closed">🔴 المطعم مقفول حالياً — تقدر تتصفح المنيو وتطلب لما نفتح</div>`;
   $('#ann').innerHTML = s.announcement ? `<div class="ann">📢 ${esc(s.announcement)}</div>` : '';
   $('#hero').innerHTML = (pub.banners || []).filter(b => b.active !== false).map(b => `<div class="bn"><div><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div><div class="art">${artFor(b.icon)}</div></div>`).join('');
@@ -81,7 +100,7 @@ function addLine(id, size, qty = 1) {
   const it = findItem(id); if (!it || it.soldOut) return; const p = prices(it).find(x => x.label === size) || prices(it)[0];
   const key = id + '|' + p.label; const l = cart.find(x => x.key === key);
   if (l) l.qty += qty; else cart.push({ key, id, name: it.name, size: p.label, price: p.p, qty });
-  saveCart(); renderMenu(); toast('اتضاف للسلة ✓', 'good');
+  saveCart(); renderMenu(); toast('اتضاف للسلة ✓', 'good'); blip(); fly();
 }
 function chg(key, d) { const l = cart.find(x => x.key === key); if (!l) return; l.qty += d; if (l.qty <= 0) cart = cart.filter(x => x !== l); saveCart(); renderMenu(); if ($('#cartModal')) openCart(); }
 function renderBar() {
@@ -176,7 +195,8 @@ function openTrack(id) {
   const m = modal('<p class="empty">جاري التحميل…</p>', 'trkModal'); trackUn?.();
   trackUn = api.watchOrder(id, o => {
     if (!$('#trkModal') || !o) return; m.innerHTML = `<button class="x" data-close>✕</button>` + orderView(o);
-    $('#inv').onclick = () => { const w = modal(`<h2>الفاتورة</h2><iframe id="ifr" style="width:100%;height:60vh;border:1px solid var(--line);border-radius:12px"></iframe><button class="btn block" style="margin-top:10px" id="pr">🖨 طباعة / حفظ PDF</button>`, 'invModal', true); const h = invoiceHTML(o, pub.store || {}); $('#ifr').srcdoc = h; $('#pr').onclick = () => printHTML(h); };
+    $('#inv').onclick = () => { const w = modal(`<h2>الفاتورة</h2><iframe id="ifr" style="width:100%;height:60vh;border:1px solid var(--line);border-radius:12px"></iframe><div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" id="pr">🖨 طباعة / PDF</button><button class="btn gold block" id="pim">📷 حفظ كصورة / مشاركة</button></div>`, 'invModal', true); const h = invoiceHTML(o, pub.store || {}); $('#ifr').srcdoc = h; $('#pr').onclick = () => printHTML(h);
+      $('#pim').onclick = async () => { try { const b = await invoiceImage(h), file = new File([b], `فاتورة-${o.no}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'فاتورة ذا فيو' }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); toast('اتحفظت الصورة ✓', 'good'); } } catch (e) { if (e?.name !== 'AbortError') toast('مقدرتش أعمل صورة، استخدم الطباعة', 'err'); } }; };
     $('#reorder').onclick = () => { o.items.forEach(i => { const key = i.id + '|' + i.size; const l = cart.find(x => x.key === key); l ? l.qty += i.qty : cart.push({ key, id: i.id, name: i.name, size: i.size, price: (findItem(i.id) ? (prices(findItem(i.id)).find(p => p.label === i.size) || prices(findItem(i.id))[0]).p : i.price), qty: i.qty }); }); saveCart(); renderMenu(); closeModal('trkModal'); openCart(); };
     $('#cancel')?.addEventListener('click', async () => { if (confirm('تلغي الطلب؟')) { await api.cancelOrder(id); toast('تم الإلغاء'); } });
   });

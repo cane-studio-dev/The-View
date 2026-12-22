@@ -18,5 +18,5 @@ export const CONFIG = {
   storeUrl: 'https://cane-studio-dev.github.io/The-View/',
   // مدة الكاش بالدقايق قبل ما المتجر يقرأ المنيو من جديد (بتوفّر القراءات)
   cacheMinutes: 3,
-  credit: { name: 'Marwan Dev', phone: '01221599078' }
+  credit: { name: 'Marwan Dev', phone: '' }
 };

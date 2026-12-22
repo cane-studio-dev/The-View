@@ -32,7 +32,7 @@ function shell() {
   const nNew = active.filter(o => o.status === 'new').length, unread = msgs.filter(m => !m.read).length;
   app.innerHTML = `${DEMO ? '<div class="demo">وضع التجربة — البيانات على جهازك بس. اربط Firebase من ملف config.js</div>' : ''}<div class="shell"><aside class="side"><div class="brand"><i>👁</i>ذا فيو</div>
   ${TABS.map(([k, i, t]) => `<button class="nav ${tab === k ? 'on' : ''}" data-tab="${k}"><span>${i}</span>${t}${k === 'orders' && nNew ? `<span class="bd" id="bdO">${nNew}</span>` : ''}${k === 'msgs' && unread ? `<span class="bd" id="bdM">${unread}</span>` : ''}</button>`).join('')}
-  <div style="flex:1"></div><div class="foot" style="font-size:11px;color:#a89d93;text-align:center;padding:8px">Design &amp; Cashier Systems by<br><b style="color:var(--gold)">Marwan Dev</b> · 01221599078</div><button class="nav" id="lo"><span>🚪</span>خروج</button></aside><main class="main" id="main"></main></div>`;
+  <div style="flex:1"></div><div class="foot" style="font-size:11px;color:#a89d93;text-align:center;padding:8px">Design &amp; Cashier Systems by<br><b style="color:var(--gold)">Marwan Dev</b></div><button class="nav" id="lo"><span>🚪</span>خروج</button></aside><main class="main" id="main"></main></div>`;
   $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; ls.set('tva_tab', tab); $$('.nav').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   $('#lo').onclick = () => api.signOut(); draw();
 }
@@ -66,7 +66,7 @@ function alertBar(n) {
 function onActive() {
   const fresh = active.filter(o => o.status === 'new' && !known.has(o.id));
   active.forEach(o => known.add(o.id));
-  if (fresh.length) { if (!first) toast(`🔔 طلب جديد #${fresh[0].no}`, 'good'); ring(); if (!first && settings.autoPrint) fresh.forEach(o => printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true }))); }
+  if (fresh.length) { if (!first) toast(`🔔 طلب جديد #${fresh[0].no}`, 'good'); ring(); if (!first && settings.autoPrint) fresh.forEach(o => { printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true })); setTimeout(() => printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'both' })), 2500); }); }
   first = false; clearInterval(beepT); beepT = setInterval(ring, 2600);
   const nNew = active.filter(o => o.status === 'new').length;
   alertBar(nNew); document.title = nNew ? `🔔 (${nNew}) طلب جديد — ذا فيو` : 'لوحة تحكم ذا فيو';
@@ -85,7 +85,7 @@ function orderCard(o, hist = false) {
   ${o.note ? `<div class="nt">📝 ملاحظة العميل: ${esc(o.note)}</div>` : ''}${priceMismatch(o) ? '<div class="warn">⚠️ السعر في الطلب مختلف عن المنيو الحالي</div>' : ''}
   <div class="h" style="margin:6px 0"><span>توصيل ${egp(o.delivery)}${o.discount ? ` · خصم ${egp(o.discount)}` : ''}</span><b style="font-size:20px;color:var(--red)">${egp(o.total)}</b></div>
   ${fin ? '' : `<textarea class="inp cn" rows="1" placeholder="ملاحظة عن المندوب / الدليفري (اختياري)">${esc(o.courierNote || '')}</textarea>`}${fin && o.courierNote ? `<div class="nt">🛵 ${esc(o.courierNote)}</div>` : ''}
-  <div class="acts">${fin ? '' : `<button class="btn ${o.status === 'out' ? 'ok' : ''}" data-a="next">${NEXT_LABEL[o.status]} ${o.status === 'out' ? '✓' : '←'}</button>`}${o.status === 'new' ? '<button class="btn ghost sm" data-a="rej" style="color:var(--red)">رفض</button>' : ''}<button class="btn ghost sm" data-a="pk">🖨 مطبخ</button><button class="btn ghost sm" data-a="pi">🧾 فاتورة</button></div></div>`;
+  <div class="acts">${fin ? '' : `<button class="btn ${o.status === 'out' ? 'ok' : ''}" data-a="next">${NEXT_LABEL[o.status]} ${o.status === 'out' ? '✓' : '←'}</button>`}${o.status === 'new' ? '<button class="btn ghost sm" data-a="rej" style="color:var(--red)">رفض</button>' : ''}<button class="btn ghost sm" data-a="pk">🖨 مطبخ</button><button class="btn ghost sm" data-a="pi">🧾 المطعم</button><button class="btn ghost sm" data-a="pd">🛵 الدليفري</button><button class="btn ghost sm" data-a="pb">🖨 الاتنين</button></div></div>`;
 }
 function bindOrders(root, list) {
   root.onclick = async e => {
@@ -95,7 +95,9 @@ function bindOrders(root, list) {
       if (a === 'next') { if (o.status === 'out' && !confirm(`تأكيد: الطلب #${o.no} اتسلّم للعميل؟`)) return; b.disabled = true; await api.setStatus(o, NEXT[o.status], note ?? null); toast(o.status === 'out' ? 'تم التسليم 🎉' : 'تم ✓', 'good'); }
       else if (a === 'rej') { if (confirm('تأكيد رفض الطلب؟')) await api.setStatus(o, 'rejected', note ?? null); }
       else if (a === 'pk') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true }));
-      else if (a === 'pi') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true }));
+      else if (a === 'pi') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'rest' }));
+      else if (a === 'pd') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'courier' }));
+      else if (a === 'pb') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'both' }));
     } catch (x) { toast(x.message, 'err'); b.disabled = false; }
   };
   root.onchange = async e => { const t = e.target.closest('.cn'); if (t) { const id = t.closest('[data-id]').dataset.id; try { await api.saveOrderNote(id, t.value.trim()); toast('تم حفظ الملاحظة ✓', 'good'); } catch (x) { toast(x.message, 'err'); } } };
@@ -229,12 +231,12 @@ function vMsgs(m) {
 // ===== الإعدادات =====
 function vSettings(m) {
   const s = pub?.store || {}; const f = (id, label, val, type = 'text', hint = '') => `<label class="f">${label}</label><input class="inp" id="${id}" type="${type}" value="${esc(val ?? '')}">${hint ? `<small style="color:var(--mut)">${hint}</small>` : ''}`;
-  m.innerHTML = bar('الإعدادات') + (pub ? `<div class="panel"><h3>بيانات المطعم</h3>${f('s-name', 'اسم المطعم', s.name)}${f('s-tag', 'الشعار النصي', s.tagline)}${f('s-phone', 'رقم الموبايل', s.phone, 'tel')}${f('s-wa', 'واتساب (بكود الدولة، مثال 201041456440)', s.whatsapp, 'tel')}${f('s-addr', 'العنوان', s.address)}${f('s-eta', 'وقت التوصيل المتوقع بالدقايق (مثال 40-60)', s.eta)}${f('s-min', 'الحد الأدنى للطلب (0 = بدون حد)', s.minOrder || 0, 'number')}</div>` : '') +
+  m.innerHTML = bar('الإعدادات') + (pub ? `<div class="panel"><h3>بيانات المطعم</h3>${f('s-name', 'اسم المطعم', s.name)}${f('s-tag', 'الشعار النصي', s.tagline)}${f('s-phone', 'رقم الموبايل', s.phone, 'tel')}${f('s-wa', 'واتساب (بكود الدولة، مثال 201041456440)', s.whatsapp, 'tel')}${f('s-addr', 'العنوان', s.address)}${f('s-eta', 'وقت التوصيل المتوقع بالدقايق (مثال 40-60)', s.eta)}${f('s-min', 'الحد الأدنى للطلب (0 = بدون حد)', s.minOrder || 0, 'number')}<label class="f">🎨 سمة المتجر الافتراضية (العميل يقدر يغيرها)</label><select class="inp" id="s-theme">${[['light','كلاسيك ماروني ودهبي'],['dark','ليلي'],['royal','أخضر ملكي'],['navy','أزرق عميق'],['noir','أسود ودهبي'],['sunset','برتقالي دافي']].map(([k,n]) => `<option value="${k}" ${(s.theme||'light')===k?'selected':''}>${n}</option>`).join('')}</select></div>` : '') +
     `<div class="panel"><h3>الصوت والطباعة</h3><div class="row"><button class="btn ghost" id="t-snd">${settings.sound ? '🔔 جرس الطلبات: شغال' : '🔕 جرس الطلبات: مقفول'}</button><button class="btn ghost" id="t-ap">${settings.autoPrint ? '🖨 طباعة تلقائية للمطبخ: شغالة' : '🖨 طباعة تلقائية للمطبخ: مقفولة'}</button></div></div>
   <div class="panel"><h3>💼 عمولة مروان ديف لكل طلب متسلّم</h3>${f('s-com', 'قيمة العمولة (جنيه)', settings.commission, 'number', 'بتتحسب تلقائياً لما تضغط "تم التسليم" وبتظهر في الرئيسية.')}</div><button class="btn block" id="save">💾 حفظ الإعدادات</button>`;
   $('#t-snd').onclick = async () => { settings.sound = !settings.sound; await api.saveSettings(settings); vSettings(m); };
   $('#t-ap').onclick = async () => { settings.autoPrint = !settings.autoPrint; await api.saveSettings(settings); vSettings(m); };
-  $('#save').onclick = async () => { if (pub) Object.assign(pub.store, { name: $('#s-name').value, tagline: $('#s-tag').value, phone: $('#s-phone').value, whatsapp: $('#s-wa').value, address: $('#s-addr').value, eta: $('#s-eta').value, minOrder: +$('#s-min').value || 0 }); settings.commission = +$('#s-com').value || 0; await api.saveSettings(settings); if (pub) { pub.version = (pub.version || 0) + 1; await api.savePublic(pub); } toast('تم الحفظ ✓', 'good'); };
+  $('#save').onclick = async () => { if (pub) Object.assign(pub.store, { name: $('#s-name').value, tagline: $('#s-tag').value, phone: $('#s-phone').value, whatsapp: $('#s-wa').value, address: $('#s-addr').value, eta: $('#s-eta').value, minOrder: +$('#s-min').value || 0, theme: $('#s-theme').value }); settings.commission = +$('#s-com').value || 0; await api.saveSettings(settings); if (pub) { pub.version = (pub.version || 0) + 1; await api.savePublic(pub); } toast('تم الحفظ ✓', 'good'); };
 }
 function vPreview(m) {
   m.innerHTML = bar('معاينة المتجر', '<button class="btn ghost sm" id="rl">🔄 تحديث</button>') + `<div class="hint">ده شكل المتجر عند الزبون (للمعاينة فقط).</div><div class="phone"><iframe id="pv" src="index.html?preview=1"></iframe></div>`;

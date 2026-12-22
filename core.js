@@ -126,20 +126,48 @@ export function bell(rings = 4) {
 }
 export const beep = bell;
 
-// ===== الفاتورة =====
-export function invoiceHTML(o, store, { thermal = false, kitchen = false } = {}) {
-  const rows = o.items.map(i => `<tr><td>${esc(i.name)}${i.size ? ` <small>(${esc(i.size)})</small>` : ''}</td><td class="c">${i.qty}</td>${kitchen ? '' : `<td class="n">${num(i.price * i.qty)}</td>`}</tr>`).join('');
-  const css = `*{box-sizing:border-box}body{font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:${thermal ? '4mm' : '24px'};color:#111;direction:rtl;${thermal ? 'width:72mm;font-size:12px' : 'max-width:720px;margin:auto;font-size:14px'}}
-h1{margin:0;font-size:${thermal ? 20 : 28}px;text-align:center}.sub{text-align:center;color:#555;font-size:${thermal ? 11 : 13}px;margin:2px 0}
-hr{border:0;border-top:1px dashed #000;margin:8px 0}table{width:100%;border-collapse:collapse}th{text-align:right;border-bottom:1px solid #000;padding:4px 0}td{padding:4px 0;vertical-align:top}.c{text-align:center;width:36px}.n{text-align:left;width:70px}
-.tot td{padding:2px 0}.big td{font-size:${thermal ? 15 : 18}px;font-weight:800;border-top:1px solid #000;padding-top:6px}.meta div{margin:2px 0}.note{border:1px dashed #000;padding:6px;margin-top:6px}.ft{text-align:center;font-size:10px;color:#555;margin-top:10px}`;
-  const meta = `<div class="meta"><div><b>رقم الطلب:</b> #${esc(o.no)}</div><div><b>التاريخ:</b> ${fmtDate(o.createdAtMs || o.createdAt)}</div><div><b>العميل:</b> ${esc(o.name || '')} — ${esc(o.phone || '')}</div><div><b>المنطقة:</b> ${esc(o.zoneName || '')}</div><div><b>العنوان:</b> ${esc(o.address || '')}</div>${o.mapLink ? `<div><b>الموقع:</b> ${esc(o.mapLink)}</div>` : ''}<div><b>الدفع:</b> كاش عند الاستلام</div></div>`;
-  const totalsHTML = kitchen ? '' : `<table class="tot"><tr><td>المجموع</td><td class="n">${num(o.subtotal)}</td></tr>${o.discount ? `<tr><td>خصم ${o.coupon ? '(' + esc(o.coupon) + ')' : ''}</td><td class="n">-${num(o.discount)}</td></tr>` : ''}<tr><td>التوصيل</td><td class="n">${num(o.delivery)}</td></tr><tr class="big"><td>الإجمالي</td><td class="n">${num(o.total)} ج</td></tr></table>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة #${esc(o.no)}</title><style>${css}@page{margin:${thermal ? 0 : '12mm'}}</style><body>
-<h1>${esc(store.name || 'ذا فيو')}</h1><div class="sub">${esc(store.address || '')}</div><div class="sub">${esc(store.phone || '')}</div><hr>${kitchen ? '<h2 style="text-align:center;margin:4px 0">🍳 طلب للمطبخ</h2>' : ''}${meta}<hr>
-<table><tr><th>الصنف</th><th class="c">الكمية</th>${kitchen ? '' : '<th class="n">السعر</th>'}</tr>${rows}</table><hr>${totalsHTML}
-${o.note ? `<div class="note"><b>ملاحظة العميل:</b> ${esc(o.note)}</div>` : ''}${o.courierNote ? `<div class="note"><b>ملاحظة المندوب:</b> ${esc(o.courierNote)}</div>` : ''}
-<div class="ft">شكراً لطلبكم من ${esc(store.name || 'ذا فيو')} ❤️</div></body></html>`;
+// ===== الفاتورة (فخمة) — copy: customer | rest | courier | both =====
+const LOGO = '<svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="32" r="30" fill="#d6a83c"/><circle cx="32" cy="32" r="25" fill="#5c0a14"/><path d="M10 32c8-12 36-12 44 0-8 12-36 12-44 0z" fill="#f7ecd6"/><circle cx="32" cy="32" r="8" fill="#d6a83c"/><circle cx="32" cy="32" r="4" fill="#5c0a14"/></svg>';
+export function invoiceHTML(o, store, { thermal = false, kitchen = false, copy = 'customer' } = {}) {
+  const T = thermal, G = T ? '#000' : '#b8892b', M = T ? '#000' : '#5c0a14';
+  const css = `*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:${T ? '2mm' : '18px'};color:#1b1412;direction:rtl;${T ? 'width:74mm;font-size:12px' : 'max-width:720px;margin:auto;font-size:14px;background:#fff'}}
+.fr{border:${T ? 2 : 3}px double ${G};border-radius:${T ? 4 : 18}px;padding:${T ? '6px' : '22px 24px'};position:relative}${T ? '' : '.fr::before{content:"";position:absolute;inset:6px;border:1px solid #d6a83c88;border-radius:13px;pointer-events:none}'}
+.hd{text-align:center}.hd svg{display:${T ? 'none' : 'block'};margin:0 auto 4px}h1{margin:0;font-size:${T ? 20 : 30}px;color:${M};letter-spacing:.5px}.sub{color:#6b5b52;font-size:${T ? 11 : 13}px;margin:1px 0}
+.bdg{display:inline-block;margin:8px 0 2px;padding:3px 16px;border:1.5px solid ${G};border-radius:20px;font-weight:800;color:${M};font-size:${T ? 12 : 14}px;${T ? '' : 'background:#fbf3df'}}
+.rule{height:${T ? 0 : 2}px;margin:10px 0;border-top:${T ? '1px dashed #000' : '0'};${T ? '' : 'background:linear-gradient(90deg,transparent,#d6a83c,transparent)'}}
+.mg{display:grid;grid-template-columns:${T ? '1fr' : '1fr 1fr'};gap:3px 14px}.mg div{margin:1px 0}.mg b{color:${M}}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}th{text-align:right;padding:6px 4px;font-size:${T ? 12 : 13}px;${T ? 'border-bottom:1px solid #000' : `background:${M};color:#f5deaa`}}td{padding:5px 4px;border-bottom:1px ${T ? 'dashed #999' : 'solid #eadfce'};vertical-align:top}.c{text-align:center;width:44px}.n{text-align:left;width:76px;white-space:nowrap}
+.tot td{border:0;padding:2px 4px}.big td{font-size:${T ? 16 : 20}px;font-weight:900;color:${M};border-top:2px solid ${G};padding-top:7px}
+.cash{margin:10px 0;border:2px solid ${M};border-radius:14px;text-align:center;padding:8px;${T ? '' : 'background:#fbf3df'}}.cash small{display:block;font-weight:700}.cash b{font-size:${T ? 24 : 34}px;color:${M}}
+.bigline{font-size:${T ? 15 : 19}px;font-weight:800}.note{border:1px dashed ${G};border-radius:10px;padding:6px 10px;margin-top:8px}
+.ft{text-align:center;margin-top:12px;color:${M};font-weight:700}.ft small{display:block;color:#7a6b61;font-weight:400;font-size:11px;margin-top:2px}.pb{page-break-after:always;margin-bottom:${T ? '8mm' : '0'}}`;
+  const items = o.items.map(i => `<tr><td>${esc(i.name)}${i.size ? ` <small>(${esc(i.size)})</small>` : ''}</td><td class="c">${i.qty}</td>${kitchen ? '' : `<td class="n">${num(i.price * i.qty)}</td>`}</tr>`).join('');
+  const dt = fmtDate(o.createdAtMs || o.createdAt);
+  const head = badge => `<div class="hd">${LOGO}<h1>${esc(store.name || 'ذا فيو')}</h1><div class="sub">${esc(store.tagline || '')}</div><div class="sub">${esc(store.address || '')}${store.phone ? ' — ' + esc(store.phone) : ''}</div><span class="bdg">${badge}</span></div><div class="rule"></div>`;
+  const tbl = `<table><tr><th>الصنف</th><th class="c">الكمية</th>${kitchen ? '' : '<th class="n">السعر</th>'}</tr>${items}</table>`;
+  const tots = kitchen ? '' : `<div class="rule"></div><table class="tot"><tr><td>المجموع</td><td class="n">${num(o.subtotal)}</td></tr>${o.discount ? `<tr><td>خصم ${o.coupon ? '(' + esc(o.coupon) + ')' : ''}</td><td class="n">-${num(o.discount)}</td></tr>` : ''}<tr><td>التوصيل</td><td class="n">${num(o.delivery)}</td></tr><tr class="big"><td>الإجمالي</td><td class="n">${num(o.total)} ج</td></tr></table>`;
+  const notes = (o.note ? `<div class="note"><b>ملاحظة العميل:</b> ${esc(o.note)}</div>` : '') + (o.courierNote ? `<div class="note"><b>ملاحظة المندوب:</b> ${esc(o.courierNote)}</div>` : '');
+  const sec = kind => {
+    if (kind === 'courier') return `<div class="fr">${head('🛵 نسخة الدليفري')}
+      <div class="mg"><div class="full bigline">👤 ${esc(o.name || '')}</div><div class="full bigline" dir="ltr" style="text-align:right">📞 ${esc(o.phone || '')}</div><div class="full bigline">📍 ${esc(o.address || '')}</div><div><b>المنطقة:</b> ${esc(o.zoneName || '')}</div><div><b>طلب:</b> #${esc(o.no)}</div>${o.mapLink ? `<div class="full"><b>الموقع:</b> ${esc(o.mapLink)}</div>` : ''}</div>
+      <div class="rule"></div>${tbl}<div class="cash"><small>المطلوب تحصيله من العميل (كاش)</small><b>${num(o.total)} ج</b></div>${notes}<div class="ft">رقم المطعم: ${esc(store.phone || '')}<small>${dt}</small></div></div>`;
+    const badge = kind === 'rest' ? '🏪 نسخة المطعم' : kitchen ? '🍳 طلب للمطبخ' : 'فاتورة';
+    return `<div class="fr">${head(badge)}<div class="mg"><div><b>رقم الطلب:</b> #${esc(o.no)}</div><div><b>التاريخ:</b> ${dt}</div><div><b>العميل:</b> ${esc(o.name || '')}</div><div><b>الموبايل:</b> ${esc(o.phone || '')}</div><div><b>المنطقة:</b> ${esc(o.zoneName || '')}</div><div><b>الدفع:</b> كاش عند الاستلام</div><div class="full"><b>العنوان:</b> ${esc(o.address || '')}</div>${o.mapLink ? `<div class="full"><b>الموقع:</b> ${esc(o.mapLink)}</div>` : ''}</div>
+      <div class="rule"></div>${tbl}${tots}${notes}<div class="ft">شكراً لثقتكم في ${esc(store.name || 'ذا فيو')} ❤️<small>نتمنى لكم وجبة شهية</small></div></div>`;
+  };
+  const kinds = copy === 'both' ? ['rest', 'courier'] : [copy];
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة #${esc(o.no)}</title><style>${css}@page{margin:${T ? 0 : '10mm'}}</style><body>${kinds.map((k, i) => `<div class="${i < kinds.length - 1 ? 'pb' : ''}">${sec(k)}</div>`).join('')}</body></html>`;
+}
+// الفاتورة كصورة PNG (من غير مكتبات خارجية)
+export async function invoiceImage(html) {
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:760px;height:10px;border:0'; document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(html); d.close(); await new Promise(r => setTimeout(r, 300));
+  const w = 760, h = d.documentElement.scrollHeight + 8, ser = new XMLSerializer();
+  const xml = ser.serializeToString(d.querySelector('style')) + ser.serializeToString(d.body).replace('<body', '<div').replace('</body>', '</div>'); f.remove();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><foreignObject width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;width:${w}px">${xml}</div></foreignObject></svg>`;
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+  const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0);
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('img')), 'image/png'));
 }
 export function printHTML(html) {
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
