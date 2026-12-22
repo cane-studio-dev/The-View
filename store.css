@@ -74,3 +74,14 @@
 .loc{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}.loc small{color:var(--mut)}
 .skel{height:170px;border-radius:18px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
 a.chip{color:inherit;text-decoration:none}a.chip.on{color:#fff}
+
+/* لمسة فخامة */
+.card{border:1px solid rgba(214,168,60,.28);box-shadow:0 6px 20px rgba(60,10,15,.08);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(110,16,28,.22)}
+.card .im img{transition:transform .5s;animation:tvfade .5s both}
+.card:hover .im img{transform:scale(1.07)}
+@keyframes tvfade{from{opacity:0}to{opacity:1}}
+.sec h2{letter-spacing:.2px}
+.top{box-shadow:0 4px 24px rgba(0,0,0,.25);border-bottom:2px solid #d6a83c}
+.btn:not(.ghost):not(.gold){background-image:linear-gradient(135deg,#8c1424,#5c0a14);box-shadow:0 4px 14px rgba(110,16,28,.3)}
+.btn.gold{background-image:linear-gradient(135deg,#f0cd6a,#d6a83c)}

@@ -53,6 +53,7 @@ const PH = {
  c19:[[['بانيه'],10],[['استربس','مكس'],11],[['شيش','فاهيتا'],12],[['شاورما'],13],[['كفتة','سجق'],16],[['بطاطس'],19]]
 };
 export function photoFor(catId, name = '') {
+  if (name.startsWith('بطاطس') || name === 'بطاطس') return /موتزاريلا|سيدر|جبن|شاورما|شيش|فاهيتا|استربس|بانيه|كبدة|زنجر|سجق|هوت/.test(name) ? 'f41.jpg' : 'f40.jpg';
   for (const [kws, n] of (PH[catId] || [])) if (kws.some(k => name.includes(k))) return typeof n === 'string' ? n + '.jpg' : `f${String(n).padStart(2, '0')}.jpg`;
   const d = PH['_' + catId]; return d != null ? `f${String(d).padStart(2, '0')}.jpg` : '';
 }
@@ -61,7 +62,7 @@ export const itemImg = (it, cat) => it.img || photoFor(cat?.id, it.name || '');
 export function artFor(icon) { return ART[icon] || ART.box; }
 export function imgHTML(it, cat) {
   const src = itemImg(it, cat);
-  if (src) return `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`;
+  if (src) return `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='ph.jpg'">`;
   return `<div class="art">${artFor(cat?.icon)}</div>`;
 }
 
