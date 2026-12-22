@@ -5,7 +5,7 @@ import { $, $$, esc, egp, num, ls, uid, STATUS, FLOW, ACTIVE, FINAL, prices, min
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 if (PREVIEW) document.body.classList.add('pv');
 let pub = null, cats = [], user = null, profile = null, coupon = null, q = '';
-let cart = ls.get('tv_cart', []), favs = ls.get('tv_favs', []), zoneId = ls.get('tv_zone', '');
+let goNow = false, cart = ls.get('tv_cart', []), favs = ls.get('tv_favs', []), zoneId = ls.get('tv_zone', '');
 let unwatch = null, lastOrder = null;
 
 // ---------- الثيم ----------
@@ -31,7 +31,6 @@ function render() {
   $('#ann').innerHTML = s.announcement ? `<div class="ann">📢 ${esc(s.announcement)}</div>` : '';
   $('#hero').innerHTML = (pub.banners || []).filter(b => b.active !== false).map(b => `<div class="bn"><div><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div><div class="art">${artFor(b.icon)}</div></div>`).join('');
   $('#info').innerHTML = `<span>📍 ${esc(s.address || '')}</span>${s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : ''}${s.whatsapp ? `<a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">💬 واتساب</a>` : ''}`;
-  $('#credit').innerHTML = `Design &amp; Cashier Systems by <b>${esc(CONFIG.credit.name)}</b> &nbsp;·&nbsp; ${esc(CONFIG.credit.phone)}`;
   renderMenu(); renderBar();
 }
 function card(it, c) {
@@ -64,9 +63,10 @@ function openItem(id) {
     m.innerHTML = `<button class="x" data-close>✕</button><h2>${esc(it.name)}</h2><div class="big">${imgHTML(it, it._c)}</div>${it.desc ? `<p style="color:var(--mut);margin:4px 0">${esc(it.desc)}</p>` : ''}
     ${ps.length > 1 ? `<div class="sizes">${ps.map((p, i) => `<button class="sz ${i === sel ? 'on' : ''}" data-s="${i}">${esc(p.label)}<b>${num(p.p)} ج</b></button>`).join('')}</div>` : ''}
     <div class="qty"><button data-q="-1">−</button><span>${qty}</span><button data-q="1">+</button></div>
-    <button class="btn block" id="addd" ${it.soldOut ? 'disabled' : ''}>${it.soldOut ? 'نفد' : `إضافة للسلة — ${egp(ps[sel].p * qty)}`}</button>`;
+    <button class="btn block" id="addd" ${it.soldOut ? 'disabled' : ''}>${it.soldOut ? 'نفد' : `إضافة للسلة — ${egp(ps[sel].p * qty)}`}</button>${it.soldOut ? '' : '<button class="btn gold block" id="now" style="margin-top:8px">⚡ اطلب الآن</button>'}`;
     $$('[data-s]', m).forEach(b => b.onclick = () => { sel = +b.dataset.s; draw(); }); $$('[data-q]', m).forEach(b => b.onclick = () => { qty = Math.max(1, qty + +b.dataset.q); draw(); });
     $('#addd').onclick = () => { closeModal('itemModal'); addLine(it.id, ps[sel].label, qty); };
+    if ($('#now')) $('#now').onclick = () => { closeModal('itemModal'); goNow = true; addLine(it.id, ps[sel].label, qty); setTimeout(() => { if (goNow && ls.get('tv_cart', []).length) { goNow = false; openCart(); } }, 450); };
   }; draw();
 }
 
@@ -196,14 +196,14 @@ function openAuth(thenCheckout) {
   const draw = () => {
     m.innerHTML = `<button class="x" data-close>✕</button><h2>${mode === 'in' ? 'تسجيل الدخول' : 'إنشاء حساب جديد'}</h2><div class="tabs"><button data-m="in" class="${mode === 'in' ? 'on' : ''}">دخول</button><button data-m="up" class="${mode === 'up' ? 'on' : ''}">حساب جديد</button></div>
     <label class="f">الإيميل</label><input class="inp" id="em" type="email" autocomplete="email" dir="ltr" placeholder="name@email.com"><label class="f">كلمة المرور</label><input class="inp" id="pw" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" dir="ltr">
-    ${mode === 'up' ? `<label class="f">منطقتك (علشان سعر التوصيل يظهر على طول)</label><select class="inp" id="zs"><option value="">اختار منطقتك…</option>${zs.map(z => `<option value="${z.id}" ${z.id === zoneId ? 'selected' : ''}>${esc(z.name)} — ${egp(z.fee)}</option>`).join('')}</select>` : ''}
+    ${mode === 'up' ? `<label class="f">الاسم</label><input class="inp" id="nm" autocomplete="name" placeholder="اسمك"><label class="f">رقم الموبايل</label><input class="inp" id="ph" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"><label class="f">منطقتك (علشان سعر التوصيل يظهر على طول)</label><select class="inp" id="zs"><option value="">اختار منطقتك…</option>${zs.map(z => `<option value="${z.id}" ${z.id === zoneId ? 'selected' : ''}>${esc(z.name)} — ${egp(z.fee)}</option>`).join('')}</select>` : ''}
     <button class="btn block" id="sub" style="margin-top:16px">${mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>`;
     $$('[data-m]', m).forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
     $('#sub').onclick = async () => {
       try {
-        if (mode === 'up') { const z = $('#zs').value; if (!z) return toast('اختار منطقتك', 'err'); zoneId = z; ls.set('tv_zone', z); await api.signUp($('#em').value, $('#pw').value, z); }
+        if (mode === 'up') { const z = $('#zs').value; if (!z) return toast('اختار منطقتك', 'err'); zoneId = z; ls.set('tv_zone', z); const nm = $('#nm').value.trim(), ph = $('#ph').value.trim(); if (!nm) return toast('اكتب اسمك', 'err'); if (!/^01\d{9}$/.test(ph.replace(/\s/g, ''))) return toast('اكتب رقم موبايل صحيح (11 رقم)', 'err'); await api.signUp($('#em').value, $('#pw').value, z); profile = { ...(profile || {}), name: nm, phone: ph.replace(/\s/g, ''), zoneId: z }; try { await api.saveProfile({ name: nm, phone: profile.phone, zoneId: z }); } catch (_) {} }
         else await api.signIn($('#em').value, $('#pw').value);
-        closeModal('authModal'); toast('أهلاً بيك 👋', 'good'); if (pending) { const p = pending; pending = null; setTimeout(() => addLine(p.id, p.size, p.qty), 400); } else if (thenCheckout) setTimeout(openCart, 300);
+        closeModal('authModal'); toast('أهلاً بيك 👋', 'good'); if (pending) { const p = pending; pending = null; setTimeout(() => addLine(p.id, p.size, p.qty), 400); if (goNow) setTimeout(() => { goNow = false; openCart(); }, 900); } else if (thenCheckout) setTimeout(openCart, 300);
       } catch (e) { toast(e.message, 'err'); }
     };
   }; draw();

@@ -29,9 +29,38 @@ export const NEXT_LABEL = { new: 'قبول الطلب', accepted: 'ابدأ ال
 export const prices = it => (it.prices && it.prices.length ? it.prices : [{ label: '', p: it.price }]);
 export const minPrice = it => Math.min(...prices(it).map(x => x.p));
 
+
+// صور افتراضية للأصناف (لو الصنف ملوش صورة مرفوعة من الداش): القسم + كلمات من الاسم → ملف الصورة
+const PH = {
+ c1:[[['كريسبي','سوبر كرنش'],28]],_c1:27,
+ c2:[[['شيش','استربس','زنجر','بانيه','فاهيتا'],25],[['كبدة','سجق','هوت دوج'],26],[['شاورما'],24]],_c2:24,
+ c3:[[['كفتة'],29],[['هوت دوج','سجق'],30],[['كبدة'],31],[['شاورما'],24]],
+ c5:[[['جراند'],37],[['ذا فيو'],39],[['ماجنم','توستر'],38]],
+ c6:[[['بولونيز','سادة'],20],[['نجرسكو'],21],[['مكس','كرانشي'],22],[['الفريدو'],23]],
+ c7:[[['بانية','ايطاليانو'],10],[['كرسبي','ذا فيو','ميكس','استربس'],11],[['شيش','فاهيتا'],12],[['شاورما','شوي'],13],[['زنجر','سوبر','تكساس'],14],[['كوردن'],15]],
+ c8:[[['سجق','كفتة'],16],[['هوت دوج'],17],[['شاورما','فاهيتا','مشكل'],18],[['جبنة'],19]],
+ c9:[[[''],19]],
+ c10:[[['كلاسيك'],32],[['جبنة'],33],[['تيستي','باربكيو','دبل'],34],[['مشروم'],35],[['ذا فيو','قنبلة'],36]],
+ c11:[[['كريب','حلاوة'],43],[['وافل'],44]],
+ c12:[[['كرانشي','مكس','ذا فيو'],1],[['شاورما'],2],[['بانيه','بانية','استريبس'],3],[['سادة'],4],[['فاهيتا','كبدة','شيش'],0]],
+ c13:[[['التوفير','بروست'],6],[['العيلة'],7],[['الصحاب','الأكيل'],5]],
+ c14:[[['مكس'],9],[['سناك','ديز'],8]],
+ c15:[[['كول سلو'],42],[['موتزاريلا'],41],[['بطاطس'],40],[['كانز','بيبسي'],45]],
+ c16:[[['أوريو'],46],[['آيس','ليمون'],47]],
+ c17:[[['شيش','استربس','زنجر','بانيه','فاهيتا'],25],[['كبدة','سجق','هوت دوج'],26],[['شاورما'],24]],_c17:24,
+ c18:[[['كفتة','سجق'],29],[['كبدة'],31],[['برجر'],32],[['مكس'],33]],
+ c19:[[['بانيه'],10],[['استربس','مكس'],11],[['شيش','فاهيتا'],12],[['شاورما'],13],[['كفتة','سجق'],16],[['بطاطس'],19]]
+};
+export function photoFor(catId, name = '') {
+  for (const [kws, n] of (PH[catId] || [])) if (kws.some(k => name.includes(k))) return `f${String(n).padStart(2, '0')}.jpg`;
+  const d = PH['_' + catId]; return d != null ? `f${String(d).padStart(2, '0')}.jpg` : '';
+}
+export const itemImg = (it, cat) => it.img || photoFor(cat?.id, it.name || '');
+
 export function artFor(icon) { return ART[icon] || ART.box; }
 export function imgHTML(it, cat) {
-  if (it.img) return `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`;
+  const src = itemImg(it, cat);
+  if (src) return `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" decoding="async">`;
   return `<div class="art">${artFor(cat?.icon)}</div>`;
 }
 
@@ -108,7 +137,7 @@ hr{border:0;border-top:1px dashed #000;margin:8px 0}table{width:100%;border-coll
 <h1>${esc(store.name || 'ذا فيو')}</h1><div class="sub">${esc(store.address || '')}</div><div class="sub">${esc(store.phone || '')}</div><hr>${kitchen ? '<h2 style="text-align:center;margin:4px 0">🍳 طلب للمطبخ</h2>' : ''}${meta}<hr>
 <table><tr><th>الصنف</th><th class="c">الكمية</th>${kitchen ? '' : '<th class="n">السعر</th>'}</tr>${rows}</table><hr>${totalsHTML}
 ${o.note ? `<div class="note"><b>ملاحظة العميل:</b> ${esc(o.note)}</div>` : ''}${o.courierNote ? `<div class="note"><b>ملاحظة المندوب:</b> ${esc(o.courierNote)}</div>` : ''}
-<div class="ft">شكراً لطلبكم من ${esc(store.name || 'ذا فيو')} ❤️<br>Design &amp; Cashier Systems by Marwan Dev · 01221599078</div></body></html>`;
+<div class="ft">شكراً لطلبكم من ${esc(store.name || 'ذا فيو')} ❤️</div></body></html>`;
 }
 export function printHTML(html) {
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';

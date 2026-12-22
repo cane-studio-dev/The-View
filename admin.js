@@ -2,7 +2,7 @@ import { api, DEMO } from './data.js';
 import { CONFIG } from './config.js';
 import { SEED } from './seed.js';
 import { ART } from './art.js';
-import { $, $$, esc, egp, num, ls, uid, STATUS, ACTIVE, FINAL, NEXT, NEXT_LABEL, prices, artFor, toast, bell, unlockAudio, audioReady, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
+import { $, $$, esc, egp, num, ls, uid, STATUS, ACTIVE, FINAL, NEXT, NEXT_LABEL, prices, artFor, itemImg, toast, bell, unlockAudio, audioReady, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
 
 const app = $('#app'); let user = null, pub = null, settings = { commission: 5, sound: true, autoPrint: false };
 let tab = ls.get('tva_tab', 'orders'), active = [], unwatchA = null, unwatchM = null, msgs = [], beepT = null, saveT = null, known = new Set(), first = true;
@@ -183,7 +183,7 @@ function vMenu(m) {
   };
 }
 function itemRow(it, cat, ci, ii) {
-  return `<div class="it" data-ii="${ii}"><div class="th" data-a="img" title="رفع صورة">${it.img ? `<img src="${esc(it.img)}">` : `<div class="art">${artFor(cat.icon)}</div>`}</div>
+  return `<div class="it" data-ii="${ii}"><div class="th" data-a="img" title="رفع صورة">${itemImg(it, cat) ? `<img src="${esc(itemImg(it, cat))}">` : `<div class="art">${artFor(cat.icon)}</div>`}</div>
   <div><input class="inp" data-f="name" value="${esc(it.name)}"><input class="inp" data-f="desc" placeholder="وصف قصير (اختياري)" value="${esc(it.desc || '')}" style="margin-top:6px;font-size:13px"></div>
   <div class="pr2">${it.prices ? it.prices.map((p, pi) => `<input class="inp lab" data-f="pl" data-p="${pi}" value="${esc(p.label)}"><input class="inp" type="number" inputmode="numeric" data-f="pp" data-p="${pi}" value="${p.p}"><button class="btn ghost sm" data-a="psdel" data-p="${pi}">✕</button>`).join('') + '<button class="btn ghost sm" data-a="psadd">+حجم</button>' : `<input class="inp" type="number" inputmode="numeric" data-f="price" value="${it.price ?? 0}"> <small>جنيه</small>`}<button class="btn ghost sm" data-a="sizes">${it.prices ? 'سعر واحد' : 'أحجام'}</button></div>
   <div class="tg"><button class="${it.soldOut ? 'on bad' : ''}" data-a="sold">${it.soldOut ? 'نفد ✖' : 'متاح ✓'}</button><button class="${it.hot ? 'on' : ''}" data-a="hot">🔥</button><button data-a="cam" title="تصوير بالكاميرا">📸</button><button data-a="imgurl" title="لصق رابط صورة">🔗</button><button data-a="iup">▲</button><button data-a="idn">▼</button><button data-a="idel" style="color:var(--red)">🗑</button></div></div>`;
@@ -251,5 +251,5 @@ function posterHTML(svg, url, s) {
 .in{position:absolute;inset:10mm;border:3px solid #d9a93a;border-radius:8mm;padding:14mm 10mm;display:flex;flex-direction:column;align-items:center}
 h1{font-size:64pt;margin:0;color:#f0cd7a;line-height:1}h2{font-size:22pt;margin:2mm 0 8mm;letter-spacing:4px;color:#d9a93a}.big{font-size:38pt;font-weight:900;margin:0 0 6mm}
 .qr{background:#fff;border-radius:8mm;padding:8mm;width:120mm;height:120mm}.qr svg{width:100%;height:100%}.sub{font-size:20pt;margin:8mm 0 2mm}.url{font-size:14pt;direction:ltr;color:#f0cd7a}.ft{margin-top:auto;font-size:13pt;opacity:.9}.cr{font-size:9pt;opacity:.6;margin-top:3mm}</style>
-<body><div class="in"><h1>${esc(s.name || 'ذا فيو')}</h1><h2>THE VIEW</h2><div class="big">امسح الكود واطلب أونلاين 📱</div><div class="qr">${svg}</div><div class="sub">كريب • برجر • وجبات • ريزو — توصيل لحد باب البيت</div><div class="url">${esc(url)}</div><div class="ft">📍 ${esc(s.address || '')}<br>📞 ${esc(s.phone || '')}</div><div class="cr">Design &amp; Cashier Systems by Marwan Dev · 01221599078</div></div></body></html>`;
+<body><div class="in"><h1>${esc(s.name || 'ذا فيو')}</h1><h2>THE VIEW</h2><div class="big">امسح الكود واطلب أونلاين 📱</div><div class="qr">${svg}</div><div class="sub">كريب • برجر • وجبات • ريزو — توصيل لحد باب البيت</div><div class="url">${esc(url)}</div><div class="ft">📍 ${esc(s.address || '')}<br>📞 ${esc(s.phone || '')}</div></div></body></html>`;
 }
