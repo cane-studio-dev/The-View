@@ -31,13 +31,13 @@ export const api = {
   async getPublic() { load(); return db.public; },
   async savePublic(doc) { load(); db.public = doc; save(); },
   onAuth(cb) { authSubs.add(cb); cb(userOf(sess())); const f = s => cb(userOf(s)); authSubs.delete(cb); authSubs.add(f); return () => authSubs.delete(f); },
-  async signUp(email, pw, zoneId) {
+  async signUp(email, pw, zoneId, extra = {}) {
     load(); email = email.trim().toLowerCase();
     if (email === CONFIG.adminEmail) throw new Error('الإيميل ده غير متاح');
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('اكتب إيميل صحيح');
     if (pw.length < 6) throw new Error('كلمة المرور لازم 6 حروف على الأقل');
     if (Object.values(db.users).some(u => u.email === email)) throw new Error('الإيميل ده مسجّل قبل كده');
-    const id = uid('u'); db.users[id] = { email, pw, profile: { zoneId, name: '', phone: '', address: '' } }; save();
+    const id = uid('u'); db.users[id] = { email, pw, profile: { zoneId, name: extra.name || '', phone: extra.phone || '', address: '' } }; save();
     setSess({ uid: id, email }); return userOf({ uid: id, email });
   },
   async signIn(e, pw) {

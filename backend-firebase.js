@@ -33,10 +33,10 @@ export const api = {
   },
   async savePublic(d) { await wrap(() => setDoc(doc(db, 'config', 'public'), d)); ls.set('tv_pub', { t: Date.now(), d }); },
   onAuth(cb) { return A.onAuthStateChanged(auth, u => cb(userOf(u))); },
-  signUp: (email, pw, zoneId) => wrap(async () => {
+  signUp: (email, pw, zoneId, extra = {}) => wrap(async () => {
     if (email.trim().toLowerCase() === CONFIG.adminEmail) throw new Error('الإيميل ده غير متاح');
     const r = await A.createUserWithEmailAndPassword(auth, email.trim(), pw);
-    await setDoc(doc(db, 'users', r.user.uid), { email: r.user.email, zoneId, name: '', phone: '', address: '' }); return userOf(r.user);
+    await setDoc(doc(db, 'users', r.user.uid), { email: r.user.email, zoneId, name: extra.name || '', phone: extra.phone || '', address: '' }); return userOf(r.user);
   }),
   // أول دخول بـ "the view": لو حساب الأدمن لسه مش موجود بيتعمل تلقائياً بكلمة المرور اللي اتكتبت (ادخل أنت الأول بعد النشر مباشرة!)
   signIn: (e, pw) => wrap(async () => {

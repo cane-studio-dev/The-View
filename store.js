@@ -6,7 +6,7 @@ import { $, $$, esc, egp, num, ls, uid, STATUS, FLOW, ACTIVE, FINAL, prices, min
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 if (PREVIEW) document.body.classList.add('pv');
 let pub = null, cats = [], user = null, profile = null, coupon = null, q = '';
-let goNow = false, cart = ls.get('tv_cart', []), favs = ls.get('tv_favs', []), zoneId = ls.get('tv_zone', '');
+let goNow = false, signupData = null, cart = ls.get('tv_cart', []), favs = ls.get('tv_favs', []), zoneId = ls.get('tv_zone', '');
 let unwatch = null, lastOrder = null;
 
 // ---------- الثيم ----------
@@ -86,7 +86,7 @@ function addLine(id, size, qty = 1) {
 function chg(key, d) { const l = cart.find(x => x.key === key); if (!l) return; l.qty += d; if (l.qty <= 0) cart = cart.filter(x => x !== l); saveCart(); renderMenu(); if ($('#cartModal')) openCart(); }
 function renderBar() {
   const n = cart.reduce((s, l) => s + l.qty, 0), sub = cart.reduce((s, l) => s + l.price * l.qty, 0);
-  $('#cartN').hidden = !n; $('#cartN').textContent = n;
+  $('#cartN').hidden = !n; $('#cartN').textContent = n; $('#navN').hidden = !n; $('#navN').textContent = n;
   $('#bar').innerHTML = n ? `<div class="cartbar"><div class="c">${n}</div><span>عرض السلة</span><b>${egp(sub)}</b><button class="btn gold" data-act="cart">إتمام الطلب ←</button></div>` : '';
 }
 document.addEventListener('click', e => {
@@ -204,30 +204,74 @@ function openAuth(thenCheckout) {
     $$('[data-m]', m).forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
     $('#sub').onclick = async () => {
       try {
-        if (mode === 'up') { const z = $('#zs').value; if (!z) return toast('اختار منطقتك', 'err'); zoneId = z; ls.set('tv_zone', z); const nm = $('#nm').value.trim(), ph = $('#ph').value.trim(); if (!nm) return toast('اكتب اسمك', 'err'); if (!/^01\d{9}$/.test(ph.replace(/\s/g, ''))) return toast('اكتب رقم موبايل صحيح (11 رقم)', 'err'); await api.signUp($('#em').value, $('#pw').value, z); profile = { ...(profile || {}), name: nm, phone: ph.replace(/\s/g, ''), zoneId: z }; try { await api.saveProfile({ name: nm, phone: profile.phone, zoneId: z }); } catch (_) {} }
+        if (mode === 'up') { const z = $('#zs').value; if (!z) return toast('اختار منطقتك', 'err'); zoneId = z; ls.set('tv_zone', z); const nm = $('#nm').value.trim(), ph = $('#ph').value.trim(); if (!nm) return toast('اكتب اسمك', 'err'); if (!/^01\d{9}$/.test(ph.replace(/\s/g, ''))) return toast('اكتب رقم موبايل صحيح (11 رقم)', 'err'); signupData = { name: nm, phone: ph.replace(/\s/g, ''), zoneId: z }; await api.signUp($('#em').value, $('#pw').value, z, signupData); profile = { ...(profile || {}), name: nm, phone: ph.replace(/\s/g, ''), zoneId: z }; try { await api.saveProfile({ name: nm, phone: profile.phone, zoneId: z }); } catch (_) {} signupData = null; }
         else await api.signIn($('#em').value, $('#pw').value);
         closeModal('authModal'); toast('أهلاً بيك 👋', 'good'); if (pending) { const p = pending; pending = null; setTimeout(() => addLine(p.id, p.size, p.qty), 400); if (goNow) setTimeout(() => { goNow = false; openCart(); }, 900); } else if (thenCheckout) setTimeout(openCart, 300);
       } catch (e) { toast(e.message, 'err'); }
     };
   }; draw();
 }
-$('#btnUser').onclick = () => {
+$('#btnUser').onclick = openProfile;
+function openProfile() {
   if (!user) return openAuth();
-  const m = modal(`<h2>حسابي</h2><p dir="ltr" style="text-align:right">${esc(user.email)}</p><div style="display:grid;gap:8px"><button class="btn gold" id="mo">📦 طلباتي</button><button class="btn ghost" id="lo">تسجيل خروج</button></div>`, 'usrModal');
-  $('#mo').onclick = () => { closeModal('usrModal'); myOrders(); }; $('#lo').onclick = async () => { await api.signOut(); closeModal('usrModal'); toast('تم تسجيل الخروج'); };
-};
-async function myOrders() {
-  if (!user) return openAuth(); const m = modal('<p class="empty">جاري التحميل…</p>', 'ordModal', true);
-  const os = await api.myOrders();
-  m.innerHTML = `<button class="x" data-close>✕</button><h2>📦 طلباتي</h2>` + (os.length ? os.map(o => `<div class="ord"><div class="h"><b>#${esc(o.no)}</b><span class="pill" style="background:${STATUS[o.status].c}22;color:${STATUS[o.status].c}">${STATUS[o.status].i} ${STATUS[o.status].t}</span></div><div style="color:var(--mut);font-size:13px;margin:4px 0">${fmtDate(o.createdAtMs)} — ${esc(o.items.map(i => i.name + '×' + i.qty).join('، '))}</div><div class="h"><b>${egp(o.total)}</b><button class="btn ghost sm" data-o="${o.id}">التفاصيل</button></div></div>`).join('') : '<div class="empty">لسه معملتش طلبات</div>');
-  $$('[data-o]', m).forEach(b => b.onclick = () => { closeModal('ordModal'); openTrack(b.dataset.o); });
+  const zs = zones(), p = profile || {}, nm = p.name || '';
+  const m = modal(`<div class="pf"><i>${esc((nm || user.email || '👤').trim().charAt(0).toUpperCase())}</i><div><b>${esc(nm || 'أهلاً بيك')}</b><small dir="ltr">${esc(user.email)}</small></div></div>
+  <div class="mlist">
+    <button id="pf-o"><i>📦</i><span>طلباتي</span><em>›</em></button>
+    <button id="pf-s"><i>💬</i><span>تواصل مع الدعم</span><em>›</em></button>
+    ${pub?.store?.phone ? `<a href="tel:${esc(pub.store.phone)}"><i>📞</i><span>اتصل بالمطعم</span><em>›</em></a>` : ''}
+    <button id="pf-sh"><i>📤</i><span>شارك المتجر مع صحابك</span><em>›</em></button>
+    ${dip ? '<button id="pf-in"><i>📲</i><span>ثبّت التطبيق</span><em>›</em></button>' : ''}
+  </div>
+  <h3 style="margin:16px 0 4px">بياناتي</h3>
+  <label class="f">الاسم</label><input class="inp" id="pn" value="${esc(nm)}">
+  <label class="f">رقم الموبايل</label><input class="inp" id="pp" type="tel" dir="ltr" value="${esc(p.phone || '')}" placeholder="01xxxxxxxxx">
+  <label class="f">العنوان بالتفصيل</label><input class="inp" id="pa" value="${esc(p.address || '')}" placeholder="الشارع – العمارة – الدور – علامة مميزة">
+  <label class="f">المنطقة</label><select class="inp" id="pz"><option value="">اختار…</option>${zs.map(z => `<option value="${z.id}" ${z.id === (p.zoneId || zoneId) ? 'selected' : ''}>${esc(z.name)} — ${egp(z.fee)}</option>`).join('')}</select>
+  <button class="btn block" id="ps" style="margin-top:12px">حفظ بياناتي</button>
+  <button class="btn ghost block" id="lo" style="margin-top:8px">تسجيل خروج</button>`, 'usrModal');
+  $('#pf-o').onclick = () => { closeModal('usrModal'); myOrders(); };
+  $('#pf-s').onclick = () => { closeModal('usrModal'); openSupport(); };
+  $('#pf-sh').onclick = () => $('#btnShare').click();
+  $('#pf-in')?.addEventListener('click', () => $('#btnInstall').click());
+  $('#ps').onclick = async () => {
+    const d = { name: $('#pn').value.trim(), phone: $('#pp').value.trim().replace(/\s/g, ''), address: $('#pa').value.trim(), zoneId: $('#pz').value };
+    if (d.phone && !/^01\d{9}$/.test(d.phone)) return toast('رقم الموبايل لازم يبدأ بـ 01 ويكون 11 رقم', 'err');
+    try { await api.saveProfile(d); profile = { ...(profile || {}), ...d }; if (d.zoneId) { zoneId = d.zoneId; ls.set('tv_zone', zoneId); } renderBar(); closeModal('usrModal'); toast('اتحفظت بياناتك ✓', 'good'); } catch (e) { toast(e.message, 'err'); }
+  };
+  $('#lo').onclick = async () => { await api.signOut(); closeModal('usrModal'); toast('تم تسجيل الخروج'); };
 }
-$('#btnOrders').onclick = myOrders;
-$('#btnSupport').onclick = () => {
+async function myOrders(tab) {
+  if (!user) return openAuth(); const m = modal('<p class="empty">جاري التحميل…</p>', 'ordModal', true);
+  let os = []; try { os = await api.myOrders(); } catch (e) { toast(e.message, 'err'); }
+  const act = os.filter(o => ACTIVE.includes(o.status)); tab = tab || (act.length ? 'act' : 'old');
+  const row = o => { const cur = FLOW.indexOf(o.status), on = ACTIVE.includes(o.status), names = o.items.slice(0, 2).map(i => esc(i.name)).join('، ') + (o.items.length > 2 ? ` +${o.items.length - 2}` : '');
+    return `<div class="ord"><div class="h"><b>#${esc(o.no)}</b><span class="pill" style="background:${STATUS[o.status].c}22;color:${STATUS[o.status].c}">${STATUS[o.status].i} ${STATUS[o.status].t}</span></div>
+    <div style="color:var(--mut);font-size:13px;margin:4px 0">${fmtDate(o.createdAtMs)}</div><div style="font-weight:700">${names}</div>
+    ${on ? `<div class="mp">${FLOW.map((s, i) => `<span class="${i <= cur ? 'd' : ''}"></span>`).join('')}</div>` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${egp(o.total)}</b><button class="btn gold sm" data-o="${o.id}">${on ? '📍 تتبع الطلب' : 'التفاصيل'}</button></div></div>`; };
+  const draw = t => {
+    const list = os.filter(o => (t === 'act') === ACTIVE.includes(o.status));
+    m.innerHTML = `<button class="x" data-close>✕</button><h2>📦 طلباتي</h2><div class="tabs"><button data-t="act" class="${t === 'act' ? 'on' : ''}">الحالية (${act.length})</button><button data-t="old" class="${t === 'old' ? 'on' : ''}">السابقة (${os.length - act.length})</button></div>` + (list.length ? list.map(row).join('') : `<p class="empty">${t === 'act' ? 'مفيش طلبات شغالة دلوقتي' : 'لسه مفيش طلبات سابقة'}</p>`);
+    $$('[data-t]', m).forEach(b => b.onclick = () => draw(b.dataset.t));
+    $$('[data-o]', m).forEach(b => b.onclick = () => { closeModal('ordModal'); openTrack(b.dataset.o); });
+  }; draw(tab);
+}
+// ---------- الشريط السفلي ----------
+$('#nav').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.nav;
+  if (a !== 'cart') $$('#nav button').forEach(x => x.classList.toggle('on', x === b && (a === 'home' || a === 'offers')));
+  if (a === 'home') scrollTo({ top: 0, behavior: 'smooth' });
+  else if (a === 'offers') ([...$$('#menu .sec')].find(x => x.querySelector('h2')?.textContent.includes('عروض')) || $('#hero')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else if (a === 'orders') myOrders();
+  else if (a === 'cart') openCart();
+  else if (a === 'me') openProfile();
+};
+function openSupport() {
   const s = pub?.store || {}; const m = modal(`<h2>💬 تواصل معانا</h2><p style="color:var(--mut)">اكتب مشكلتك أو اقتراحك وهنرد عليك.</p><textarea class="inp" id="mt" rows="4" placeholder="رسالتك…"></textarea>
   <button class="btn block" id="ms" style="margin-top:10px">إرسال</button>${s.whatsapp ? `<a class="btn gold block" style="margin-top:8px;text-decoration:none" href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">أو كلمنا على واتساب</a>` : ''}`, 'supModal');
   $('#ms').onclick = async () => { const t = $('#mt').value.trim(); if (!t) return; if (!user) { closeModal('supModal'); return openAuth(); } try { await api.sendMessage({ text: t, name: profile?.name || '', phone: profile?.phone || '' }); closeModal('supModal'); toast('وصلت رسالتك ✓', 'good'); } catch (e) { toast(e.message, 'err'); } };
-};
+}
 
 // ---------- مشاركة + تثبيت ----------
 const shareURL = () => CONFIG.storeUrl || (location.origin + location.pathname.replace(/[^/]*$/, ''));
@@ -241,7 +285,7 @@ $('#qr').innerHTML = '<img src="qr.svg" alt="QR" style="width:120px;height:120px
 // رسم فوري من الكاش/المنيو الأساسي (من غير ما نستنى Firebase يتحمّل) وبعدها بيتحدّث
 try { pub = ls.get('tv_pub')?.d || SEED; cats = (pub.categories || []).map(c => ({ ...c, items: c.items || [] })); render(); } catch (e) { console.error(e); }
 ({ api, DEMO } = await import('./data.js'));
-api.onAuth(async u => { user = u; profile = null; if (u) { profile = await api.getProfile().catch(() => null); if (profile?.zoneId && !zoneId) { zoneId = profile.zoneId; ls.set('tv_zone', zoneId); } } $('#btnUser').textContent = u ? '😊' : '👤'; watchLast(); });
+api.onAuth(async u => { user = u; profile = null; if (u) { profile = { ...((await api.getProfile().catch(() => null)) || {}), ...(signupData || {}) }; if (profile?.zoneId && !zoneId) { zoneId = profile.zoneId; ls.set('tv_zone', zoneId); } } $('#btnUser').textContent = u ? '😊' : '👤'; watchLast(); });
 await load(); if (!PREVIEW && matchMedia('(display-mode: standalone)').matches === false) {}
 if ('serviceWorker' in navigator && !DEMO && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
 if ('serviceWorker' in navigator && DEMO && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});

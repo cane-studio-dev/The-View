@@ -85,3 +85,20 @@ a.chip{color:inherit;text-decoration:none}a.chip.on{color:#fff}
 .top{box-shadow:0 4px 24px rgba(0,0,0,.25);border-bottom:2px solid #d6a83c}
 .btn:not(.ghost):not(.gold){background-image:linear-gradient(135deg,#8c1424,#5c0a14);box-shadow:0 4px 14px rgba(110,16,28,.3)}
 .btn.gold{background-image:linear-gradient(135deg,#f0cd6a,#d6a83c)}
+
+/* الشريط السفلي (زي أمازون) */
+body{padding-bottom:78px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:70;display:flex;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.12);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;background:none;border:0;font:inherit;font-size:11.5px;font-weight:800;color:var(--mut);padding:8px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav button i{font-style:normal;font-size:21px;position:relative;line-height:1.2}
+.nav button.on{color:#8c1424}[data-theme=dark] .nav button.on{color:#f0cd6a}
+.nav button.on::before{content:"";display:block;width:26px;height:3px;border-radius:3px;background:#d6a83c;position:absolute;margin-top:-8px}
+.nav .n{position:absolute;top:-4px;right:-10px;background:#d8281d;color:#fff;border-radius:10px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;font-weight:900;padding:0 3px}
+.cartbar{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+@media(min-width:900px){.nav{max-width:560px;left:50%;right:auto;transform:translateX(-50%);border-radius:20px 20px 0 0;border:1px solid var(--line)}}
+.pf{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.pf i{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#8c1424,#5c0a14);color:#f0cd6a;font-style:normal;font-size:24px;font-weight:900;display:grid;place-items:center;border:3px solid #d6a83c}
+.pf b{display:block;font-size:17px}.pf small{color:var(--mut)}
+.mlist{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mlist>*{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:13px 14px;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-weight:700;color:inherit;text-decoration:none;cursor:pointer;text-align:right}
+.mlist>*:last-child{border-bottom:0}.mlist i{font-style:normal;font-size:20px}.mlist span{flex:1}.mlist em{font-style:normal;color:var(--mut);font-size:22px;transform:scaleX(-1)}
+.mp{display:flex;gap:4px;margin:10px 0 2px}.mp span{flex:1;height:6px;border-radius:6px;background:var(--line)}.mp span.d{background:linear-gradient(90deg,#d6a83c,#8c1424)}
