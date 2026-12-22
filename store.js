@@ -1,4 +1,5 @@
-import { api, DEMO } from './data.js';
+import { SEED } from './seed.js';
+let api, DEMO;
 import { CONFIG } from './config.js';
 import { $, $$, esc, egp, num, ls, uid, STATUS, FLOW, ACTIVE, FINAL, prices, minPrice, imgHTML, artFor, totals, couponCheck, orderNo, toast, invoiceHTML, printHTML, ago, fmtDate } from './core.js';
 
@@ -237,6 +238,9 @@ $('#btnInstall').onclick = async () => { if (dip) { dip.prompt(); dip = null; $(
 $('#qr').innerHTML = '<img src="qr.svg" alt="QR" style="width:120px;height:120px;background:#fff;padding:6px;border-radius:12px">';
 
 // ---------- تشغيل ----------
+// رسم فوري من الكاش/المنيو الأساسي (من غير ما نستنى Firebase يتحمّل) وبعدها بيتحدّث
+try { pub = ls.get('tv_pub')?.d || SEED; cats = (pub.categories || []).map(c => ({ ...c, items: c.items || [] })); render(); } catch (e) { console.error(e); }
+({ api, DEMO } = await import('./data.js'));
 api.onAuth(async u => { user = u; profile = null; if (u) { profile = await api.getProfile().catch(() => null); if (profile?.zoneId && !zoneId) { zoneId = profile.zoneId; ls.set('tv_zone', zoneId); } } $('#btnUser').textContent = u ? '😊' : '👤'; watchLast(); });
 await load(); if (!PREVIEW && matchMedia('(display-mode: standalone)').matches === false) {}
 if ('serviceWorker' in navigator && !DEMO && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
