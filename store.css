@@ -123,3 +123,22 @@ html{scroll-behavior:smooth}
 .modal-bg{animation:fi .25s}.modal{animation:mup .35s cubic-bezier(.2,.9,.25,1.05)!important}@keyframes mup{from{transform:translateY(60px) scale(.97);opacity:0}}
 @media(min-width:700px){.modal{animation-name:mpop!important}@keyframes mpop{from{transform:scale(.92);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* بانرات بصور حقيقية */
+.bn.ph{background:linear-gradient(100deg,#000000d0 5%,#000000a0 45%,#0000 100%),var(--bg) center/cover;padding:0;min-height:170px;border:2px solid var(--gold)}
+.bn.ph::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--red) -10%,#0000 80%);opacity:.8}
+.bn.ph .tx{position:relative;z-index:2;padding:20px 20px 20px 0;flex:1;margin-right:0}.bn.ph h3{font-size:26px;text-shadow:0 2px 10px #000a}.bn.ph p{text-shadow:0 2px 8px #000a;font-weight:700}
+.bn.ph .pic{position:relative;z-index:2;width:150px;height:150px;object-fit:cover;border-radius:26px;border:4px solid var(--gold);box-shadow:0 10px 28px #000a;transform:rotate(-4deg);margin:10px 14px 10px 0}
+.bn.ph{flex-direction:row}
+/* دليل التثبيت */
+#gd{position:fixed;inset:0;z-index:300;background:#000d;display:flex;align-items:center;justify-content:center;animation:fi .25s;backdrop-filter:blur(4px)}
+.gbox{background:linear-gradient(170deg,var(--red),var(--red2));color:#fff;width:100%;max-width:460px;height:100%;max-height:820px;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px){.gbox{border-radius:28px;border:2px solid var(--gold);height:92vh}}
+.gtop{padding:12px 14px 0}.gseg{display:flex;gap:5px;direction:ltr}.gseg span{flex:1;height:4px;border-radius:4px;background:#fff3;overflow:hidden}.gseg span.d{background:var(--gold)}.gseg b{display:block;height:100%;width:0;background:var(--gold)}.gseg .a b{animation:gfill linear forwards}.hold .gseg .a b{animation-play-state:paused}@keyframes gfill{to{width:100%}}
+.gtabs{display:flex;gap:8px;margin-top:10px;align-items:center}.gtabs button{background:#fff2;color:#fff;border-radius:20px;padding:6px 14px;font-weight:800;font-size:13px}.gtabs button.on{background:var(--gold);color:#2b1a00}.gtabs #gskip{margin-right:auto;background:none;opacity:.85}
+.gbody{flex:1;overflow:auto;padding:16px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:gin .45s both}@keyframes gin{from{opacity:0;transform:translateX(30px)}}
+.gbody h2{font-size:26px;margin:14px 0 6px;color:var(--gold2)}.gbody p{margin:0 0 12px;font-size:16px;line-height:1.7;opacity:.95}
+.gimg{border-radius:22px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 14px 40px #0008;max-height:46vh;display:flex}.gimg img{display:block;max-width:100%;max-height:46vh;object-fit:contain;background:#fff;animation:gzoom 6s ease-in-out both}@keyframes gzoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+.gico{width:130px;height:130px;border-radius:32px;border:4px solid var(--gold);box-shadow:0 14px 40px #0008;animation:gpop .7s both}@keyframes gpop{from{transform:scale(.5) rotate(-10deg);opacity:0}}
+.gbig{font-size:100px;animation:gpop .7s both}
+.gnav{display:flex;gap:10px;padding:10px 16px 16px}.gnav button{flex:1;padding:13px;border-radius:14px;background:#fff2;color:#fff;font-weight:800;font-size:16px}.gnav #gn{background:var(--gold);color:#2b1a00;flex:2}.gnav button:disabled{opacity:.3}

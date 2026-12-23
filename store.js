@@ -50,7 +50,8 @@ function render() {
   const s = pub.store || {}; if (!ls.get('tv_theme') && s.theme) applyTheme(s.theme); $('#sname').textContent = s.name || 'ذا فيو'; document.title = `${s.name || 'ذا فيو'} — اطلب أونلاين`;
   $('#status').innerHTML = s.open ? `<div class="status open">🟢 مفتوح دلوقتي — التوصيل خلال ${esc(s.eta || '45')} دقيقة تقريباً</div>` : `<div class="status closed">🔴 المطعم مقفول حالياً — تقدر تتصفح المنيو وتطلب لما نفتح</div>`;
   $('#ann').innerHTML = s.announcement ? `<div class="ann">📢 ${esc(s.announcement)}</div>` : '';
-  $('#hero').innerHTML = (pub.banners || []).filter(b => b.active !== false).map(b => `<div class="bn"><div><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div><div class="art">${artFor(b.icon)}</div></div>`).join('');
+  const bimg = b => b.img || (/العيلة|بوكس|وجبة/.test(b.title) ? 'f07.jpg' : /الطلبة|طلبة|سوري/.test(b.title) ? 'f24.jpg' : '');
+  $('#hero').innerHTML = (pub.banners || []).filter(b => b.active !== false).map(b => { const im = bimg(b); return im ? `<div class="bn ph" style="--bg:url(${esc(im)})"><div class="tx"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div><img class="pic" src="${esc(im)}" alt="${esc(b.title)}" loading="eager" onerror="this.remove()"></div>` : `<div class="bn"><div><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div><div class="art">${artFor(b.icon)}</div></div>`; }).join('');
   $('#info').innerHTML = `<span>📍 ${esc(s.address || '')}</span>${s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>` : ''}${s.whatsapp ? `<a href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener">💬 واتساب</a>` : ''}`;
   renderMenu(); renderBar();
 }
@@ -241,7 +242,7 @@ function openProfile() {
     <button id="pf-s"><i>💬</i><span>تواصل مع الدعم</span><em>›</em></button>
     ${pub?.store?.phone ? `<a href="tel:${esc(pub.store.phone)}"><i>📞</i><span>اتصل بالمطعم</span><em>›</em></a>` : ''}
     <button id="pf-sh"><i>📤</i><span>شارك المتجر مع صحابك</span><em>›</em></button>
-    ${dip ? '<button id="pf-in"><i>📲</i><span>ثبّت التطبيق</span><em>›</em></button>' : ''}
+    <button id="pf-in"><i>📲</i><span>طريقة تثبيت التطبيق على موبايلك</span><em>›</em></button>
   </div>
   <h3 style="margin:16px 0 4px">بياناتي</h3>
   <label class="f">الاسم</label><input class="inp" id="pn" value="${esc(nm)}">
@@ -253,7 +254,7 @@ function openProfile() {
   $('#pf-o').onclick = () => { closeModal('usrModal'); myOrders(); };
   $('#pf-s').onclick = () => { closeModal('usrModal'); openSupport(); };
   $('#pf-sh').onclick = () => $('#btnShare').click();
-  $('#pf-in')?.addEventListener('click', () => $('#btnInstall').click());
+  $('#pf-in').onclick = () => { closeModal('usrModal'); installGuide(); };
   $('#ps').onclick = async () => {
     const d = { name: $('#pn').value.trim(), phone: $('#pp').value.trim().replace(/\s/g, ''), address: $('#pa').value.trim(), zoneId: $('#pz').value };
     if (d.phone && !/^01\d{9}$/.test(d.phone)) return toast('رقم الموبايل لازم يبدأ بـ 01 ويكون 11 رقم', 'err');
@@ -297,8 +298,46 @@ function openSupport() {
 const shareURL = () => CONFIG.storeUrl || (location.origin + location.pathname.replace(/[^/]*$/, ''));
 $('#btnCopy').onclick = async () => { try { await navigator.clipboard.writeText(shareURL()); toast('تم نسخ الرابط ✓', 'good'); } catch { prompt('انسخ الرابط', shareURL()); } };
 $('#btnShare').onclick = () => navigator.share ? navigator.share({ title: 'ذا فيو', text: 'اطلب من ذا فيو أونلاين 🍔', url: shareURL() }).catch(() => {}) : $('#btnCopy').click();
-let dip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; $('#btnInstall').hidden = false; });
-$('#btnInstall').onclick = async () => { if (dip) { dip.prompt(); dip = null; $('#btnInstall').hidden = true; } };
+let dip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; });
+$('#btnInstall').onclick = () => installGuide();
+// ---------- دليل التثبيت (قصص بتتحرك لوحدها) ----------
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function installGuide() {
+  if ($('#gd')) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); let plat = ios ? 'ios' : 'and', i = 0, tm, paused = false;
+  const S = {
+    and: [
+      { t: 'ثبّت ذا فيو على موبايلك 📲', d: 'هيفتح زي أي تطبيق، وأسرع في الطلب. 3 خطوات بس!', icon: 1 },
+      { t: '1) افتح قايمة المتصفح', d: 'اضغط على النقط التلات ⋮ فوق، وبعدين اختار «التثبيت وإنشاء اختصار»', img: 'how1.jpg' },
+      { t: '2) اضغط «تثبيت التطبيق»', d: 'هتظهرلك نافذة، اضغط على أول اختيار وبعدين «تثبيت»', img: 'how2.jpg' },
+      { t: '3) خلاص! 🎉', d: 'هتلاقي أيقونة ذا فيو على شاشتك الرئيسية، افتحها واطلب', icon: 1, last: 1 }],
+    ios: [
+      { t: 'ثبّت ذا فيو على موبايلك 📲', d: 'هيفتح زي أي تطبيق، وأسرع في الطلب. 3 خطوات بس!', icon: 1 },
+      { t: '1) افتح الموقع من Safari', d: 'لازم يكون المتصفح Safari (البوصلة الزرقا)، مش كروم', big: '🧭' },
+      { t: '2) اضغط زرار المشاركة', d: 'السهم اللي طالع لفوق ⬆️ تحت في النص، وبعدين اسحب لحد ما تلاقي «إضافة إلى الشاشة الرئيسية»', big: '⬆️' },
+      { t: '3) اضغط «إضافة» وخلاص 🎉', d: 'هتلاقي أيقونة ذا فيو على شاشتك الرئيسية', icon: 1, last: 1 }]
+  };
+  const g = document.createElement('div'); g.id = 'gd'; document.body.appendChild(g);
+  const close = () => { clearTimeout(tm); g.remove(); ls.set('tv_guide', 1); };
+  const draw = () => {
+    const sl = S[plat], c = sl[i];
+    g.innerHTML = `<div class="gbox"><div class="gtop"><div class="gseg">${sl.map((_, k) => `<span class="${k < i ? 'd' : k === i ? 'a' : ''}"><b></b></span>`).join('')}</div>
+      <div class="gtabs"><button data-p="and" class="${plat === 'and' ? 'on' : ''}">🤖 أندرويد</button><button data-p="ios" class="${plat === 'ios' ? 'on' : ''}">🍎 آيفون</button><button id="gskip">تخطي ✕</button></div></div>
+      <div class="gbody" key="${plat}${i}">${c.img ? `<div class="gimg"><img src="${c.img}" alt=""></div>` : c.icon ? '<img class="gico" src="icon-192.png" alt="">' : `<div class="gbig">${c.big}</div>`}
+      <h2>${c.t}</h2><p>${c.d}</p>${c.last ? `<button class="btn gold block" id="gdone">${dip ? '📲 ثبّت الآن' : 'فهمت ✓'}</button>` : ''}</div>
+      <div class="gnav"><button id="gp" ${i ? '' : 'disabled'}>›</button><button id="gn">${i < sl.length - 1 ? 'التالي ‹' : 'تم'}</button></div></div>`;
+    g.querySelector('.gseg .a b').style.animationDuration = '6.5s';
+    $$('[data-p]', g).forEach(b => b.onclick = () => { plat = b.dataset.p; i = 0; draw(); });
+    $('#gskip', g).onclick = close; $('#gp', g).onclick = () => { i = Math.max(0, i - 1); draw(); };
+    $('#gn', g).onclick = next; const dn = $('#gdone', g); if (dn) dn.onclick = async () => { if (dip) { const e = dip; dip = null; e.prompt(); } close(); };
+    clearTimeout(tm); tm = setTimeout(() => { if (!paused) next(); }, 6500);
+  };
+  const next = () => { if (i < S[plat].length - 1) { i++; draw(); } else close(); };
+  g.addEventListener('pointerdown', () => { paused = true; g.classList.add('hold'); }); g.addEventListener('pointerup', () => { paused = false; g.classList.remove('hold'); clearTimeout(tm); tm = setTimeout(() => { if (!paused) next(); }, 6500); });
+  draw();
+}
+// أول ما يفتح المتجر (لو مش متثبّت ومشافش الدليل قبل كده)
+setTimeout(() => { if (!isStandalone() && !ls.get('tv_guide')) installGuide(); }, 2500);
 $('#qr').innerHTML = '<img src="qr.svg" alt="QR" style="width:120px;height:120px;background:#fff;padding:6px;border-radius:12px">';
 
 // ---------- تشغيل ----------

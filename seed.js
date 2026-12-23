@@ -37,14 +37,16 @@ export const SEED = {
    "title": "عروض الطلبة",
    "text": "وجبات من 40 جنيه بس",
    "icon": "sandwich",
-   "active": true
+   "active": true,
+   "img": "f24.jpg"
   },
   {
    "id": "b2",
    "title": "وجبة العيلة 600",
    "text": "15 قطعة + كول سلو + خبز + بطاطس",
    "icon": "bucket",
-   "active": true
+   "active": true,
+   "img": "f07.jpg"
   }
  ],
  "categories": [
