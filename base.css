@@ -28,3 +28,9 @@ label.f{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:30px;font-size:13px;font-weight:800;background:var(--line)}
 .credit{text-align:center;color:var(--mut);font-size:12px;padding:18px 12px 90px}
 .credit b{color:var(--red)}
+
+/* إحساس تطبيق: من غير زووم ولا تحديد */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;font-size:16px}
+img,svg{-webkit-user-drag:none;user-drag:none}

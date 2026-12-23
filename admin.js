@@ -70,7 +70,7 @@ function onActive() {
   first = false; clearInterval(beepT); beepT = setInterval(ring, 2600);
   const nNew = active.filter(o => o.status === 'new').length;
   alertBar(nNew); document.title = nNew ? `🔔 (${nNew}) طلب جديد — ذا فيو` : 'لوحة تحكم ذا فيو';
-  if ($('#main')) { badges(); if (tab === 'orders') vOrders($('#main')); if (tab === 'home') vHome($('#main')); }
+  if ($('#main')) { badges(); if (tab === 'orders') vOrders($('#main')); if (tab === 'home') vHome($('#main')); if (tab === 'history') { hist = []; vHistory($('#main')); } }
 }
 function priceMismatch(o) {
   if (!pub) return false;

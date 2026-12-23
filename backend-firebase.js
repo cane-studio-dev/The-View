@@ -70,8 +70,15 @@ export const api = {
   sendMessage: m => wrap(() => addDoc(collection(db, 'messages'), { ...m, uid: auth.currentUser.uid, email: auth.currentUser.email, read: false, createdAtMs: Date.now() })),
   // ---- الإدارة ----
   // مستمع واحد فقط على الطلبات النشطة (مش على كل الطلبات)
-  watchActive: cb => onSnapshot(query(collection(db, 'orders'), where('status', 'in', ACTIVE)),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.createdAtMs - b.createdAtMs)), e => console.error(e)),
+  watchActive: cb => {
+    const q = query(collection(db, 'orders'), where('status', 'in', ACTIVE)); let un, dead = false, last = '';
+    const emit = docs => { const os = docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.createdAtMs - b.createdAtMs); const sig = JSON.stringify(os.map(o => [o.id, o.status, o.courierNote, o.total, o.note])); if (sig === last) return; last = sig; cb(os); };
+    const start = () => { try { un?.(); } catch {} un = onSnapshot(q, s => emit(s.docs), e => { console.error(e); if (!dead) setTimeout(start, 3000); }); };
+    const poll = async () => { if (dead || document.hidden) return; try { emit((await getDocs(q)).docs); } catch (e) { console.error(e); } };
+    start(); const iv = setInterval(poll, 12000), vis = () => { if (!document.hidden) { start(); poll(); } };
+    document.addEventListener('visibilitychange', vis); addEventListener('online', vis);
+    return () => { dead = true; clearInterval(iv); try { un?.(); } catch {} document.removeEventListener('visibilitychange', vis); removeEventListener('online', vis); };
+  },
   async historyOrders(n = 30, cursor = null) {
     const q = cursor ? query(collection(db, 'orders'), orderBy('createdAtMs', 'desc'), startAfter(cursor), limit(n)) : query(collection(db, 'orders'), orderBy('createdAtMs', 'desc'), limit(n));
     const s = await getDocs(q); return { orders: s.docs.map(d => ({ id: d.id, ...d.data() })), cursor: s.docs.at(-1)?.data().createdAtMs ?? cursor, done: s.docs.length < n };
@@ -100,7 +107,7 @@ export const api = {
   async listCoupons() { const s = await getDocs(collection(db, 'coupons')); return s.docs.map(d => d.data()); },
   saveCoupon: c => setDoc(doc(db, 'coupons', c.code), c),
   deleteCoupon: code => deleteDoc(doc(db, 'coupons', code)),
-  watchMessages: cb => onSnapshot(query(collection(db, 'messages'), orderBy('createdAtMs', 'desc'), limit(40)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })))),
+  watchMessages: cb => { let un, dead = false; const start = () => { try { un?.(); } catch {} un = onSnapshot(query(collection(db, 'messages'), orderBy('createdAtMs', 'desc'), limit(40)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => { console.error(e); if (!dead) setTimeout(start, 4000); }); }; start(); return () => { dead = true; try { un?.(); } catch {} }; },
   markMessage: (id, read) => updateDoc(doc(db, 'messages', id), { read }),
   async getSettings() { const s = await getDoc(doc(db, 'admin', 'settings')); return s.exists() ? s.data() : { commission: 5, sound: true, autoPrint: false }; },
   saveSettings: s => setDoc(doc(db, 'admin', 'settings'), s),
