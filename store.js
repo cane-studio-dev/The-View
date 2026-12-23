@@ -306,11 +306,7 @@ function installGuide() {
   if ($('#gd')) return;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); let plat = ios ? 'ios' : 'and', i = 0, tm, paused = false;
   const S = {
-    and: [
-      { t: 'ثبّت ذا فيو على موبايلك 📲', d: 'هيفتح زي أي تطبيق، وأسرع في الطلب. 3 خطوات بس!', icon: 1 },
-      { t: '1) افتح قايمة المتصفح', d: 'اضغط على النقط التلات ⋮ فوق، وبعدين اختار «التثبيت وإنشاء اختصار»', img: 'how1.jpg' },
-      { t: '2) اضغط «تثبيت التطبيق»', d: 'هتظهرلك نافذة، اضغط على أول اختيار وبعدين «تثبيت»', img: 'how2.jpg' },
-      { t: '3) خلاص! 🎉', d: 'هتلاقي أيقونة ذا فيو على شاشتك الرئيسية، افتحها واطلب', icon: 1, last: 1 }],
+    and: [{ vid: 'how.mp4', t: 'ثبّت ذا فيو على موبايلك', d: 'شوف الفيديو واتبع الخطوات', last: 1 }],
     ios: [
       { t: 'ثبّت ذا فيو على موبايلك 📲', d: 'هيفتح زي أي تطبيق، وأسرع في الطلب. 3 خطوات بس!', icon: 1 },
       { t: '1) افتح الموقع من Safari', d: 'لازم يكون المتصفح Safari (البوصلة الزرقا)، مش كروم', big: '🧭' },
@@ -323,17 +319,17 @@ function installGuide() {
     const sl = S[plat], c = sl[i];
     g.innerHTML = `<div class="gbox"><div class="gtop"><div class="gseg">${sl.map((_, k) => `<span class="${k < i ? 'd' : k === i ? 'a' : ''}"><b></b></span>`).join('')}</div>
       <div class="gtabs"><button data-p="and" class="${plat === 'and' ? 'on' : ''}">🤖 أندرويد</button><button data-p="ios" class="${plat === 'ios' ? 'on' : ''}">🍎 آيفون</button><button id="gskip">تخطي ✕</button></div></div>
-      <div class="gbody" key="${plat}${i}">${c.img ? `<div class="gimg"><img src="${c.img}" alt=""></div>` : c.icon ? '<img class="gico" src="icon-192.png" alt="">' : `<div class="gbig">${c.big}</div>`}
-      <h2>${c.t}</h2><p>${c.d}</p>${c.last ? `<button class="btn gold block" id="gdone">${dip ? '📲 ثبّت الآن' : 'فهمت ✓'}</button>` : ''}</div>
+      <div class="gbody" key="${plat}${i}">${c.vid ? `<video class="gvid" src="${c.vid}" poster="icon-192.png" autoplay muted playsinline controls loop></video>` : c.img ? `<div class="gimg"><img src="${c.img}" alt=""></div>` : c.icon ? '<img class="gico" src="icon-192.png" alt="">' : `<div class="gbig">${c.big}</div>`}
+      ${c.vid ? '' : `<h2>${c.t}</h2>`}<p>${c.d}</p>${c.last ? `<button class="btn gold block" id="gdone">${dip ? '📲 ثبّت الآن' : 'فهمت ✓'}</button>` : ''}</div>
       <div class="gnav"><button id="gp" ${i ? '' : 'disabled'}>›</button><button id="gn">${i < sl.length - 1 ? 'التالي ‹' : 'تم'}</button></div></div>`;
-    g.querySelector('.gseg .a b').style.animationDuration = '6.5s';
+    const ab = g.querySelector('.gseg .a b'); if (ab) ab.style.animationDuration = c.vid ? '23s' : '6.5s';
     $$('[data-p]', g).forEach(b => b.onclick = () => { plat = b.dataset.p; i = 0; draw(); });
     $('#gskip', g).onclick = close; $('#gp', g).onclick = () => { i = Math.max(0, i - 1); draw(); };
     $('#gn', g).onclick = next; const dn = $('#gdone', g); if (dn) dn.onclick = async () => { if (dip) { const e = dip; dip = null; e.prompt(); } close(); };
-    clearTimeout(tm); tm = setTimeout(() => { if (!paused) next(); }, 6500);
+    clearTimeout(tm); if (!c.vid) tm = setTimeout(() => { if (!paused) next(); }, 6500);
   };
   const next = () => { if (i < S[plat].length - 1) { i++; draw(); } else close(); };
-  g.addEventListener('pointerdown', () => { paused = true; g.classList.add('hold'); }); g.addEventListener('pointerup', () => { paused = false; g.classList.remove('hold'); clearTimeout(tm); tm = setTimeout(() => { if (!paused) next(); }, 6500); });
+  g.addEventListener('pointerdown', e => { if (e.target.closest('video')) return; paused = true; g.classList.add('hold'); }); g.addEventListener('pointerup', () => { if (!g.classList.contains('hold')) return; paused = false; g.classList.remove('hold'); clearTimeout(tm); if (!S[plat][i].vid) tm = setTimeout(() => { if (!paused) next(); }, 6500); });
   draw();
 }
 // أول ما يفتح المتجر (لو مش متثبّت ومشافش الدليل قبل كده)

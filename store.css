@@ -142,3 +142,4 @@ html{scroll-behavior:smooth}
 .gico{width:130px;height:130px;border-radius:32px;border:4px solid var(--gold);box-shadow:0 14px 40px #0008;animation:gpop .7s both}@keyframes gpop{from{transform:scale(.5) rotate(-10deg);opacity:0}}
 .gbig{font-size:100px;animation:gpop .7s both}
 .gnav{display:flex;gap:10px;padding:10px 16px 16px}.gnav button{flex:1;padding:13px;border-radius:14px;background:#fff2;color:#fff;font-weight:800;font-size:16px}.gnav #gn{background:var(--gold);color:#2b1a00;flex:2}.gnav button:disabled{opacity:.3}
+.gvid{max-width:100%;max-height:58vh;border-radius:22px;border:3px solid var(--gold);box-shadow:0 14px 40px #0008;background:#000}
