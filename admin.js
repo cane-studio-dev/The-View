@@ -63,8 +63,9 @@ function alertBar(n) {
   if (!b) { b = document.createElement('div'); b.id = 'alertBar'; b.onclick = () => { tab = 'orders'; ls.set('tva_tab', tab); $$('.nav').forEach(x => x.classList.toggle('on', x.dataset.tab === 'orders')); draw(); window.scrollTo(0, 0); }; document.body.appendChild(b); }
   b.innerHTML = `🔔 ${n} طلب جديد بيستنى — اضغط هنا<small>الجرس هيفضل شغال لحد ما تقبل أو ترفض الطلب</small>`;
 }
-const ownRej = new Set(); let prevNew = new Set();
+const ownRej = new Set(), autoDone = new Set(); let prevNew = new Set();
 function onActive() {
+  active.filter(o => o.status === 'out' && o.receivedAt && !autoDone.has(o.id)).forEach(o => { autoDone.add(o.id); api.setStatus(o, 'delivered', null).then(() => { toast(`✅ العميل أكد استلام طلب #${o.no}`, 'good'); try { bell?.(); } catch {} }).catch(e => { autoDone.delete(o.id); console.error(e); }); });
   { const now = new Set(active.map(o => o.id)); prevNew.forEach(id => { if (!now.has(id) && !ownRej.has(id)) toast('❌ العميل ألغى طلب قبل ما يتقبل', 'err'); }); prevNew = new Set(active.filter(o => o.status === 'new').map(o => o.id)); }
   const fresh = active.filter(o => o.status === 'new' && !known.has(o.id));
   active.forEach(o => known.add(o.id));
@@ -87,7 +88,7 @@ function orderCard(o, hist = false) {
   ${o.note ? `<div class="nt">📝 ملاحظة العميل: ${esc(o.note)}</div>` : ''}${priceMismatch(o) ? '<div class="warn">⚠️ السعر في الطلب مختلف عن المنيو الحالي</div>' : ''}
   <div class="h" style="margin:6px 0"><span>توصيل ${egp(o.delivery)}${o.discount ? ` · خصم ${egp(o.discount)}` : ''}</span><b style="font-size:20px;color:var(--red)">${egp(o.total)}</b></div>
   ${fin ? '' : `<textarea class="inp cn" rows="1" placeholder="ملاحظة عن المندوب / الدليفري (اختياري)">${esc(o.courierNote || '')}</textarea>`}${fin && o.courierNote ? `<div class="nt">🛵 ${esc(o.courierNote)}</div>` : ''}
-  <div class="acts">${fin ? '' : `<button class="btn ${o.status === 'out' ? 'ok' : ''}" data-a="next">${NEXT_LABEL[o.status]} ${o.status === 'out' ? '✓' : '←'}</button>`}${o.status === 'new' ? '<button class="btn ghost sm" data-a="rej" style="color:var(--red)">رفض</button>' : ''}<button class="btn ghost sm" data-a="pk">🖨 مطبخ</button><button class="btn ghost sm" data-a="pi">🧾 المطعم</button><button class="btn ghost sm" data-a="pd">🛵 الدليفري</button><button class="btn ghost sm" data-a="pb">🖨 الاتنين</button></div></div>`;
+  <div class="acts">${fin ? '' : o.status === 'out' ? (o.receivedAt ? '<span class="pill" style="background:#2f9e4422;color:#2f9e44;padding:8px 12px;font-weight:800">✅ العميل أكد الاستلام</span>' : '<span class="pill" style="background:#7048e822;color:#7048e8;padding:8px 12px;font-weight:800">⏳ بانتظار تأكيد العميل</span><button class="btn ghost sm" data-a="next">تأكيد التسليم يدوياً</button>') : `<button class="btn" data-a="next">${NEXT_LABEL[o.status]} ←</button>`}${o.status === 'new' ? '<button class="btn ghost sm" data-a="rej" style="color:var(--red)">رفض</button>' : ''}<button class="btn ghost sm" data-a="pk">🖨 مطبخ</button><button class="btn ghost sm" data-a="pi">🧾 المطعم</button><button class="btn ghost sm" data-a="pd">🛵 الدليفري</button><button class="btn ghost sm" data-a="pb">🖨 الاتنين</button></div></div>`;
 }
 function bindOrders(root, list) {
   root.onclick = async e => {

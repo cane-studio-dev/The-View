@@ -62,6 +62,11 @@ export const api = {
     const s = await getDocs(query(collection(db, 'orders'), where('uid', '==', auth.currentUser.uid), limit(30)));
     return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAtMs - a.createdAtMs);
   },
+  confirmReceived: id => wrap(async () => {
+    const r = doc(db, 'orders', id), s = await getDoc(r);
+    if (!s.exists() || s.data().status !== 'out') throw new Error('الطلب لسه مخرجش للتوصيل');
+    if (!s.data().receivedAt) await updateDoc(r, { receivedAt: Date.now(), receivedBy: 'customer', history: [...s.data().history, { s: 'received', t: Date.now() }] });
+  }),
   cancelOrder: (id, reason) => wrap(async () => {
     const r = doc(db, 'orders', id); const s = await getDoc(r);
     if (s.exists() && s.data().status === 'new') await updateDoc(r, { status: 'cancelled', cancelReason: reason || '', history: [...s.data().history, { s: 'cancelled', t: Date.now() }] });

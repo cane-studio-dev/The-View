@@ -186,6 +186,7 @@ function timeline(o) {
 function orderView(o) {
   return `<h2>طلب #${esc(o.no)}</h2><div style="color:var(--mut);font-size:13px">${fmtDate(o.createdAtMs)}</div>${timeline(o)}
   <div class="status ${o.status === 'delivered' ? 'open' : ''}" style="background:var(--line);justify-content:center">${STATUS[o.status].i} ${STATUS[o.status].t}${o.status === 'out' || o.status === 'preparing' ? ' — ' + esc(pub?.store?.eta || '') + ' دقيقة تقريباً' : ''}</div>
+  ${o.status === 'out' ? '<button class="btn block" id="recv" style="margin:12px 0 2px;background:#2f9e44;background-image:none;font-size:18px;padding:14px">✅ استلمت الطلب</button><p style="text-align:center;color:var(--mut);font-size:13px;margin:4px 0 8px">اضغط الزرار لما المندوب يوصلك ويسلّمك الأكل</p>' : ''}
   ${o.courierNote ? `<div class="ann">🛵 ملاحظة من المطعم: ${esc(o.courierNote)}</div>` : ''}
   ${o.items.map(i => `<div class="line"><div class="t"><b>${esc(i.name)}</b>${i.size ? ` <small style="display:inline">(${esc(i.size)})</small>` : ''}</div><span>× ${i.qty}</span><b>${num(i.price * i.qty)}</b></div>`).join('')}
   <div class="tot"><div><span>المجموع</span><span>${egp(o.subtotal)}</span></div>${o.discount ? `<div><span>خصم</span><span>-${egp(o.discount)}</span></div>` : ''}<div><span>التوصيل</span><span>${egp(o.delivery)}</span></div><div class="g"><span>الإجمالي</span><span>${egp(o.total)}</span></div></div>
@@ -199,6 +200,11 @@ function openTrack(id) {
     $('#inv').onclick = () => { const w = modal(`<h2>الفاتورة</h2><iframe id="ifr" style="width:100%;height:60vh;border:1px solid var(--line);border-radius:12px"></iframe><div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" id="pr">🖨 طباعة / PDF</button><button class="btn gold block" id="pim">📷 حفظ كصورة / مشاركة</button></div>`, 'invModal', true); const h = invoiceHTML(o, pub.store || {}); $('#ifr').srcdoc = h; $('#pr').onclick = () => printHTML(h);
       $('#pim').onclick = async () => { try { const b = await invoiceImage(h), file = new File([b], `فاتورة-${o.no}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'فاتورة ذا فيو' }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); toast('اتحفظت الصورة ✓', 'good'); } } catch (e) { if (e?.name !== 'AbortError') toast('مقدرتش أعمل صورة، استخدم الطباعة', 'err'); } }; };
     $('#reorder').onclick = () => { o.items.forEach(i => { const key = i.id + '|' + i.size; const l = cart.find(x => x.key === key); l ? l.qty += i.qty : cart.push({ key, id: i.id, name: i.name, size: i.size, price: (findItem(i.id) ? (prices(findItem(i.id)).find(p => p.label === i.size) || prices(findItem(i.id))[0]).p : i.price), qty: i.qty }); }); saveCart(); renderMenu(); closeModal('trkModal'); openCart(); };
+    $('#recv')?.addEventListener('click', () => {
+      const c = modal(`<h2>استلمت الطلب #${esc(o.no)}؟</h2><p style="color:var(--mut)">اتأكد إن الأكل وصلك قبل ما تضغط.</p><button class="btn block" id="rok" style="background:#2f9e44;background-image:none">أيوه، استلمته ✅</button><button class="btn ghost block" id="rno" style="margin-top:8px">لسه</button>`, 'rcvModal');
+      $('#rno').onclick = () => closeModal('rcvModal');
+      $('#rok').onclick = async () => { try { await api.confirmReceived(id); closeModal('rcvModal'); toast('بالهنا والشفا ❤️ شكراً ليك', 'good'); } catch (e) { closeModal('rcvModal'); toast(e.message || 'حصل خطأ', 'err'); } };
+    });
     $('#cancel')?.addEventListener('click', () => {
       const c = modal(`<h2>تلغي الطلب #${esc(o.no)}؟</h2><p style="color:var(--mut)">اختار السبب (اختياري):</p><div class="thg" style="grid-template-columns:1fr">${['غيّرت رأيي', 'غلطت في الطلب', 'التوصيل هيتأخر عليّا', 'سبب تاني'].map(r => `<button data-r="${r}">${r}</button>`).join('')}</div><button class="btn ghost block" id="keep" style="margin-top:10px">لأ، سيب الطلب</button>`, 'cnfModal');
       $('#keep').onclick = () => closeModal('cnfModal');
@@ -213,7 +219,7 @@ function watchLast() {
   unwatch = api.watchOrder(id, o => {
     if (o) notify(o);
     if (!o || FINAL.includes(o.status)) { $('#track').innerHTML = ''; if (o?.status === 'delivered' && sessionStorage.getItem('tv_done') !== id) { sessionStorage.setItem('tv_done', id); toast('بالهنا والشفا 🎉 تم تسليم طلبك', 'good'); } return; }
-    $('#track').innerHTML = `<div class="status" style="background:var(--gold);color:#2b1a00;cursor:pointer" id="trk">${STATUS[o.status].i} طلبك #${esc(o.no)}: ${STATUS[o.status].t} — اضغط للتفاصيل</div>`; $('#trk').onclick = () => openTrack(id);
+    $('#track').innerHTML = `<div class="status" style="background:var(--gold);color:#2b1a00;cursor:pointer" id="trk">${STATUS[o.status].i} طلبك #${esc(o.no)}: ${STATUS[o.status].t} — ${o.status === 'out' ? 'اضغط هنا لما تستلمه ✅' : 'اضغط للتفاصيل'}</div>`; $('#trk').onclick = () => openTrack(id);
   });
 }
 
@@ -344,6 +350,8 @@ $('#qr').innerHTML = '<img src="qr.svg" alt="QR" style="width:120px;height:120px
 // رسم فوري من الكاش/المنيو الأساسي (من غير ما نستنى Firebase يتحمّل) وبعدها بيتحدّث
 try { pub = ls.get('tv_pub')?.d || SEED; cats = (pub.categories || []).map(c => ({ ...c, items: c.items || [] })); render(); } catch (e) { console.error(e); }
 ({ api, DEMO } = await import('./data.js'));
+{ const nrm = o => (o && o.status === 'out' && o.receivedAt ? { ...o, status: 'delivered' } : o), _w = api.watchOrder.bind(api), _m = api.myOrders.bind(api);
+  api.watchOrder = (id, cb) => _w(id, o => cb(nrm(o))); api.myOrders = async () => (await _m()).map(nrm); }
 api.onAuth(async u => { user = u; profile = null; if (u) { profile = { ...((await api.getProfile().catch(() => null)) || {}), ...(signupData || {}) }; if (profile?.zoneId && !zoneId) { zoneId = profile.zoneId; ls.set('tv_zone', zoneId); } } $('#btnUser').textContent = u ? '😊' : '👤'; watchLast(); });
 await load(); if (!PREVIEW && matchMedia('(display-mode: standalone)').matches === false) {}
 if ('serviceWorker' in navigator && !DEMO && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
