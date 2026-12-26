@@ -189,7 +189,7 @@ function orderView(o) {
   ${o.courierNote ? `<div class="ann">🛵 ملاحظة من المطعم: ${esc(o.courierNote)}</div>` : ''}
   ${o.items.map(i => `<div class="line"><div class="t"><b>${esc(i.name)}</b>${i.size ? ` <small style="display:inline">(${esc(i.size)})</small>` : ''}</div><span>× ${i.qty}</span><b>${num(i.price * i.qty)}</b></div>`).join('')}
   <div class="tot"><div><span>المجموع</span><span>${egp(o.subtotal)}</span></div>${o.discount ? `<div><span>خصم</span><span>-${egp(o.discount)}</span></div>` : ''}<div><span>التوصيل</span><span>${egp(o.delivery)}</span></div><div class="g"><span>الإجمالي</span><span>${egp(o.total)}</span></div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold sm" id="inv">🧾 الفاتورة / PDF</button><button class="btn ghost sm" id="reorder">🔁 اطلب تاني</button>${o.status === 'new' ? '<button class="btn ghost sm" id="cancel" style="color:var(--red)">إلغاء الطلب</button>' : ''}</div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold sm" id="inv">🧾 الفاتورة / PDF</button><button class="btn ghost sm" id="reorder">🔁 اطلب تاني</button></div>${o.status === 'new' ? '<button class="btn block" id="cancel" style="margin-top:12px;background:#c92a2a;background-image:none">❌ إلغاء الطلب</button><p style="text-align:center;color:var(--mut);font-size:13px;margin:6px 0 0">تقدر تلغي الطلب طالما المطعم لسه ما قبلوش</p>' : ACTIVE.includes(o.status) ? `<p style="text-align:center;color:var(--mut);font-size:13px;margin:12px 0 0">الطلب اتقبل وبيتجهز، فمش هينفع تلغيه من هنا.${pub?.store?.phone ? ` لو محتاج تعدّل كلّم المطعم: <a href="tel:${esc(pub.store.phone)}" style="color:var(--red);font-weight:800">${esc(pub.store.phone)}</a>` : ''}</p>` : ''}`;
 }
 let trackUn = null;
 function openTrack(id) {
@@ -199,7 +199,11 @@ function openTrack(id) {
     $('#inv').onclick = () => { const w = modal(`<h2>الفاتورة</h2><iframe id="ifr" style="width:100%;height:60vh;border:1px solid var(--line);border-radius:12px"></iframe><div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" id="pr">🖨 طباعة / PDF</button><button class="btn gold block" id="pim">📷 حفظ كصورة / مشاركة</button></div>`, 'invModal', true); const h = invoiceHTML(o, pub.store || {}); $('#ifr').srcdoc = h; $('#pr').onclick = () => printHTML(h);
       $('#pim').onclick = async () => { try { const b = await invoiceImage(h), file = new File([b], `فاتورة-${o.no}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'فاتورة ذا فيو' }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); toast('اتحفظت الصورة ✓', 'good'); } } catch (e) { if (e?.name !== 'AbortError') toast('مقدرتش أعمل صورة، استخدم الطباعة', 'err'); } }; };
     $('#reorder').onclick = () => { o.items.forEach(i => { const key = i.id + '|' + i.size; const l = cart.find(x => x.key === key); l ? l.qty += i.qty : cart.push({ key, id: i.id, name: i.name, size: i.size, price: (findItem(i.id) ? (prices(findItem(i.id)).find(p => p.label === i.size) || prices(findItem(i.id))[0]).p : i.price), qty: i.qty }); }); saveCart(); renderMenu(); closeModal('trkModal'); openCart(); };
-    $('#cancel')?.addEventListener('click', async () => { if (confirm('تلغي الطلب؟')) { await api.cancelOrder(id); toast('تم الإلغاء'); } });
+    $('#cancel')?.addEventListener('click', () => {
+      const c = modal(`<h2>تلغي الطلب #${esc(o.no)}؟</h2><p style="color:var(--mut)">اختار السبب (اختياري):</p><div class="thg" style="grid-template-columns:1fr">${['غيّرت رأيي', 'غلطت في الطلب', 'التوصيل هيتأخر عليّا', 'سبب تاني'].map(r => `<button data-r="${r}">${r}</button>`).join('')}</div><button class="btn ghost block" id="keep" style="margin-top:10px">لأ، سيب الطلب</button>`, 'cnfModal');
+      $('#keep').onclick = () => closeModal('cnfModal');
+      $$('[data-r]', c).forEach(b => b.onclick = async () => { try { await api.cancelOrder(id, b.dataset.r); closeModal('cnfModal'); toast('تم إلغاء الطلب ✓', 'good'); } catch (e) { closeModal('cnfModal'); toast('الطلب اتقبل خلاص ومينفعش يتلغى، كلّم المطعم', 'err'); } });
+    });
   });
 }
 let lastSt = {};
@@ -270,7 +274,7 @@ async function myOrders(tab) {
     return `<div class="ord"><div class="h"><b>#${esc(o.no)}</b><span class="pill" style="background:${STATUS[o.status].c}22;color:${STATUS[o.status].c}">${STATUS[o.status].i} ${STATUS[o.status].t}</span></div>
     <div style="color:var(--mut);font-size:13px;margin:4px 0">${fmtDate(o.createdAtMs)}</div><div style="font-weight:700">${names}</div>
     ${on ? `<div class="mp">${FLOW.map((s, i) => `<span class="${i <= cur ? 'd' : ''}"></span>`).join('')}</div>` : ''}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${egp(o.total)}</b><button class="btn gold sm" data-o="${o.id}">${on ? '📍 تتبع الطلب' : 'التفاصيل'}</button></div></div>`; };
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${egp(o.total)}</b><span style="display:flex;gap:6px"><button class="btn gold sm" data-o="${o.id}">${on ? '📍 تتبع الطلب' : 'التفاصيل'}</button>${o.status === 'new' ? `<button class="btn ghost sm" data-o="${o.id}" style="color:#c92a2a">❌ إلغاء</button>` : ''}</span></div></div>`; };
   const draw = t => {
     const list = os.filter(o => (t === 'act') === ACTIVE.includes(o.status));
     m.innerHTML = `<button class="x" data-close>✕</button><h2>📦 طلباتي</h2><div class="tabs"><button data-t="act" class="${t === 'act' ? 'on' : ''}">الحالية (${act.length})</button><button data-t="old" class="${t === 'old' ? 'on' : ''}">السابقة (${os.length - act.length})</button></div>` + (list.length ? list.map(row).join('') : `<p class="empty">${t === 'act' ? 'مفيش طلبات شغالة دلوقتي' : 'لسه مفيش طلبات سابقة'}</p>`);

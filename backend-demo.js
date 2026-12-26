@@ -57,7 +57,7 @@ export const api = {
   },
   watchOrder(id, cb) { return watch(() => { load(); cb(db.orders[id] || null); }); },
   async myOrders() { load(); const s = sess(); return Object.values(db.orders).filter(o => o.uid === s?.uid).sort((a, b) => b.createdAtMs - a.createdAtMs).slice(0, 30); },
-  async cancelOrder(id) { load(); const o = db.orders[id]; if (o && o.status === 'new') { o.status = 'cancelled'; o.history.push({ s: 'cancelled', t: Date.now() }); save(); } },
+  async cancelOrder(id, reason) { load(); const o = db.orders[id]; if (!o || o.status !== 'new') throw new Error('not new'); if (o && o.status === 'new') { o.status = 'cancelled'; o.cancelReason = reason || ''; o.history.push({ s: 'cancelled', t: Date.now() }); save(); } },
   async getCoupon(code) { load(); return db.coupons[String(code).trim().toUpperCase()] || null; },
   async sendMessage(m) { load(); const s = sess(); const id = uid('m'); db.messages.unshift({ id, ...m, uid: s?.uid, email: s?.email, read: false, createdAtMs: Date.now() }); save(); },
   // ---- الإدارة ----

@@ -62,9 +62,10 @@ export const api = {
     const s = await getDocs(query(collection(db, 'orders'), where('uid', '==', auth.currentUser.uid), limit(30)));
     return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAtMs - a.createdAtMs);
   },
-  cancelOrder: id => wrap(async () => {
+  cancelOrder: (id, reason) => wrap(async () => {
     const r = doc(db, 'orders', id); const s = await getDoc(r);
-    if (s.exists() && s.data().status === 'new') await updateDoc(r, { status: 'cancelled', history: [...s.data().history, { s: 'cancelled', t: Date.now() }] });
+    if (s.exists() && s.data().status === 'new') await updateDoc(r, { status: 'cancelled', cancelReason: reason || '', history: [...s.data().history, { s: 'cancelled', t: Date.now() }] });
+    else throw new Error('not new');
   }),
   async getCoupon(code) { try { const s = await getDoc(doc(db, 'coupons', String(code).trim().toUpperCase())); return s.exists() ? s.data() : null; } catch { return null; } },
   sendMessage: m => wrap(() => addDoc(collection(db, 'messages'), { ...m, uid: auth.currentUser.uid, email: auth.currentUser.email, read: false, createdAtMs: Date.now() })),

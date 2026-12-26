@@ -63,7 +63,9 @@ function alertBar(n) {
   if (!b) { b = document.createElement('div'); b.id = 'alertBar'; b.onclick = () => { tab = 'orders'; ls.set('tva_tab', tab); $$('.nav').forEach(x => x.classList.toggle('on', x.dataset.tab === 'orders')); draw(); window.scrollTo(0, 0); }; document.body.appendChild(b); }
   b.innerHTML = `🔔 ${n} طلب جديد بيستنى — اضغط هنا<small>الجرس هيفضل شغال لحد ما تقبل أو ترفض الطلب</small>`;
 }
+const ownRej = new Set(); let prevNew = new Set();
 function onActive() {
+  { const now = new Set(active.map(o => o.id)); prevNew.forEach(id => { if (!now.has(id) && !ownRej.has(id)) toast('❌ العميل ألغى طلب قبل ما يتقبل', 'err'); }); prevNew = new Set(active.filter(o => o.status === 'new').map(o => o.id)); }
   const fresh = active.filter(o => o.status === 'new' && !known.has(o.id));
   active.forEach(o => known.add(o.id));
   if (fresh.length) { if (!first) toast(`🔔 طلب جديد #${fresh[0].no}`, 'good'); ring(); if (!first && settings.autoPrint) fresh.forEach(o => { printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true })); setTimeout(() => printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'both' })), 2500); }); }
@@ -93,7 +95,7 @@ function bindOrders(root, list) {
     const note = card.querySelector('.cn')?.value.trim();
     try {
       if (a === 'next') { if (o.status === 'out' && !confirm(`تأكيد: الطلب #${o.no} اتسلّم للعميل؟`)) return; b.disabled = true; await api.setStatus(o, NEXT[o.status], note ?? null); toast(o.status === 'out' ? 'تم التسليم 🎉' : 'تم ✓', 'good'); }
-      else if (a === 'rej') { if (confirm('تأكيد رفض الطلب؟')) await api.setStatus(o, 'rejected', note ?? null); }
+      else if (a === 'rej') { if (confirm('تأكيد رفض الطلب؟')) { ownRej.add(o.id); await api.setStatus(o, 'rejected', note ?? null); } }
       else if (a === 'pk') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, kitchen: true }));
       else if (a === 'pi') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'rest' }));
       else if (a === 'pd') printHTML(invoiceHTML(o, pub?.store || {}, { thermal: true, copy: 'courier' }));
